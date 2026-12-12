@@ -1,0 +1,140 @@
+{
+  "entities": {
+    "WeightEntry": {
+      "title": "WeightEntry",
+      "description": "A single body weight measurement recorded by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "weight": {
+          "type": "number",
+          "description": "Body weight in kilograms (20 to 350)."
+        },
+        "timestamp": {
+          "type": "number",
+          "description": "Unix epoch timestamp in milliseconds when measured."
+        },
+        "memo": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional short note (up to 80 characters)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["ownerId", "weight", "timestamp", "memo", "createdAt", "updatedAt"]
+    },
+    "GoalMilestone": {
+      "title": "GoalMilestone",
+      "description": "A target weight milestone set by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Milestone label (up to 40 characters)."
+        },
+        "targetWeight": {
+          "type": "number",
+          "description": "Target body weight in kilograms (20 to 350)."
+        },
+        "targetDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Target date in YYYY-MM-DD format."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["ownerId", "title", "targetWeight", "targetDate", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Personal body measurement preferences (height, baseline weight, BMI standard, active goal).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "heightCm": {
+          "type": "number",
+          "description": "Optional user height in centimeters (80 to 250) or null."
+        },
+        "customInitialWeight": {
+          "type": "number",
+          "description": "Optional custom baseline starting weight in kg (20 to 350) or null."
+        },
+        "bmiStandard": {
+          "type": "string",
+          "enum": ["asia", "who"],
+          "description": "BMI classification standard."
+        },
+        "activeGoalId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Optional active milestone goal document ID or null."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["ownerId", "bmiStandard", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/weights/{weightId}": {
+      "schema": { "$ref": "#/entities/WeightEntry" },
+      "description": "Private body weight logs owned exclusively by userId."
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/GoalMilestone" },
+      "description": "Private target weight milestones owned exclusively by userId."
+    },
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private settings document (docId == 'settings') owned exclusively by userId."
+    }
+  }
+}

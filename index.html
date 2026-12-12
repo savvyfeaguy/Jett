@@ -2386,23 +2386,31 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
-      <p style="margin:0 0 12px;font-size:0.86rem;color:var(--text-secondary)" data-i18n="firebaseModalIntro">
-        현재는 브라우저 로컬 저장소(localStorage) 모드로 안전하게 작동 중입니다. 휴대폰과 PC 간 실시간 동기화를 사용하려면 Firebase 프로젝트 설정을 연결하세요.
+      <p id="firebase-modal-intro" style="margin:0 0 12px;font-size:0.86rem;color:var(--text-secondary)" data-i18n="firebaseModalIntro">
+        Firebase가 이미 연결되어 있어 Google 로그인을 바로 사용할 수 있습니다. GitHub Pages나 Netlify에 직접 배포한 경우 아래 도메인을 승인된 도메인에 추가하세요.
       </p>
+      <div id="firebase-domain-box" style="margin:0 0 14px;padding:12px 14px;border:1px solid var(--accent-bronze-border);background:var(--accent-bronze-soft);border-radius:var(--radius-md);font-size:0.83rem;display:none">
+        <div id="firebase-domain-alert" style="font-weight:600;color:var(--text-primary);margin-bottom:8px"></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <code id="firebase-current-host" style="padding:4px 8px;background:var(--bg-card);border:1px solid var(--border-hairline);border-radius:var(--radius-sm);font-family:var(--font-mono);font-size:0.8rem"></code>
+          <button type="button" id="copy-host-btn" class="btn-secondary" style="height:30px;padding:0 10px;font-size:0.76rem" data-i18n="copyDomain">도메인 복사</button>
+          <a id="firebase-console-auth-link" href="https://console.firebase.google.com" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="height:30px;padding:0 10px;font-size:0.76rem;text-decoration:none" data-i18n="openAuthConsole">Firebase 도메인 설정 열기</a>
+        </div>
+      </div>
       <ol class="guide-steps" id="firebase-guide-steps"></ol>
       <div class="field-group">
-        <label for="firebase-config-textarea" class="field-label" data-i18n="firebaseConfigLabel">firebaseConfig JSON 붙여넣기 (브라우저에 바로 연결하거나 index.html 상단에 입력)</label>
-        <textarea id="firebase-config-textarea" class="code-snippet" spellcheck="false" placeholder='{
-  "apiKey": "AIza...",
-  "authDomain": "your-app.firebaseapp.com",
-  "projectId": "your-app",
-  "storageBucket": "your-app.appspot.com",
-  "messagingSenderId": "123456789",
-  "appId": "1:123456789:web:abcdef"
-}'></textarea>
+        <label for="firebase-config-textarea" class="field-label" data-i18n="firebaseConfigLabel">firebaseConfig 붙여넣기 (Firebase 콘솔 JS 코드 또는 JSON 모두 지원)</label>
+        <textarea id="firebase-config-textarea" class="code-snippet" spellcheck="false" placeholder='const firebaseConfig = {
+  apiKey: "AIza...",
+  authDomain: "your-app.firebaseapp.com",
+  projectId: "your-app",
+  storageBucket: "your-app.firebasestorage.app",
+  messagingSenderId: "123456789",
+  appId: "1:123456789:web:abcdef"
+};'></textarea>
       </div>
       <div class="modal-footer">
-        <button type="button" id="clear-firebase-config-btn" class="btn-subtle-ghost" data-i18n="resetFirebaseConfig">연결 해제</button>
+        <button type="button" id="clear-firebase-config-btn" class="btn-subtle-ghost" data-i18n="resetFirebaseConfig">기본 설정 복원</button>
         <button type="button" class="btn-secondary" data-close-modal="modal-firebase" data-i18n="close">닫기</button>
         <button type="button" id="save-firebase-config-btn" class="btn-primary" style="height:40px;font-size:0.88rem" data-i18n="connectFirebase">설정 저장 및 연결</button>
       </div>
@@ -2413,42 +2421,35 @@
   <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
 
   <!-- ===================================================================
-       Application Logic (Pure ES6+ Vanilla JS + Firebase Modular v10+ CDN)
+       Application Logic (Pure ES6+ Vanilla JS + Firebase Modular v11+ CDN)
   =================================================================== -->
   <script>
   (() => {
     "use strict";
     /**
      * =========================================================================
-     * [Firebase 클라우드 동기화 설정 가이드 — GitHub Pages / Netlify 배포용]
+     * [Firebase 클라우드 동기화 설정 — GitHub Pages / Netlify 배포 안내]
      * =========================================================================
-     * 1. https://console.firebase.google.com 에서 프로젝트를 생성하세요.
-     * 2. [Authentication] → [Sign-in method]에서 'Google' 공급자를 활성화하고,
-     *    [Settings] → [Authorized domains]에 배포 도메인(예: username.github.io,
-     *    your-site.netlify.app)을 추가하세요.
-     * 3. [Firestore Database]를 생성하고 아래 보안 규칙을 적용하세요:
-     *    rules_version = '2';
-     *    service cloud.firestore {
-     *      match /databases/{database}/documents {
-     *        match /users/{userId}/{document=**} {
-     *          allow read, write: if request.auth != null && request.auth.uid == userId;
-     *        }
-     *      }
-     *    }
-     * 4. 프로젝트 설정(웹 앱 추가)에서 발급된 firebaseConfig 값을 아래 객체에 붙여넣으세요.
-     *    비어 있는 상태에서도 브라우저 localStorage 모드로 모든 기능이 완벽히 작동합니다.
+     * - 아래에 기본 Firebase 프로젝트가 연결되어 있습니다.
+     * - GitHub Pages(예: username.github.io) 또는 Netlify(예: site.netlify.app)에
+     *   업로드한 뒤 Google 로그인을 사용하려면:
+     *   Firebase Console → Authentication → Settings → Authorized domains 에
+     *   본인의 배포 도메인(예: username.github.io)을 1회 추가해 주세요.
+     * - 본인 소유의 다른 Firebase 프로젝트를 쓰고 싶다면 아래 값을 교체하거나
+     *   앱 하단 [Firebase 클라우드 설정 안내] 창에 JS/JSON을 붙여넣으면 즉시 연결됩니다.
      * =========================================================================
      */
     const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
+      apiKey: "AIzaSyCsq7E6TosYAGOfEB96oZ1mFHZvL4raUEI",
+      authDomain: "hazel-aggregator-f1w5c.firebaseapp.com",
+      projectId: "hazel-aggregator-f1w5c",
+      storageBucket: "hazel-aggregator-f1w5c.firebasestorage.app",
+      messagingSenderId: "73801207174",
+      appId: "1:73801207174:web:8242ce1427b58a0c463007",
+      firestoreDatabaseId: "ai-studio-8634afc3-ea47-45e3-9d24-661d39497a80"
     };
 
-    const FIREBASE_SDK_VERSION = "10.12.5";
+    const FIREBASE_SDK_VERSION = "11.4.0";
 
     /* =====================================================================
        1. Internationalization Dictionary (KO, EN, JA, ZH) — David Motif
@@ -2598,15 +2599,21 @@
         confirmClearAllTitle: "전체 데이터 초기화",
         confirmClearAllMsg: "모든 체중 기록, 목표, 신장 설정이 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
         firebaseModalTitle: "Firebase Google 로그인 및 클라우드 동기화",
-        firebaseModalIntro: "현재는 브라우저 로컬 저장소(localStorage) 모드로 안전하게 작동 중입니다. 휴대폰과 PC 간 실시간 동기화를 사용하려면 Firebase 프로젝트 설정을 연결하세요.",
+        firebaseModalIntro: "Firebase가 연결되어 Google 로그인을 바로 사용할 수 있습니다. GitHub Pages나 Netlify 도메인에서 로그인하려면 아래 승인된 도메인에 현재 주소를 추가하거나 본인 Firebase 설정을 붙여넣으세요.",
         firebaseSteps: [
-          "Firebase 콘솔에서 새 프로젝트를 만들고 Authentication에서 Google 로그인을 활성화합니다.",
-          "Authentication 설정의 승인된 도메인에 배포할 주소(예: github.io, netlify.app)를 추가합니다.",
-          "Firestore Database를 만들고 웹 앱 설정에서 받은 firebaseConfig JSON을 아래에 붙여넣거나 index.html 상단에 입력하세요."
+          "Firebase 콘솔 → Authentication → Sign-in method에서 Google 로그인을 활성화합니다.",
+          "Authentication → Settings → 승인된 도메인(Authorized domains)에 배포 도메인(예: username.github.io)을 추가합니다.",
+          "본인 프로젝트를 연결하려면 Firebase 웹 앱 설정 코드(JS 또는 JSON)를 그대로 붙여넣고 저장하세요."
         ],
-        firebaseConfigLabel: "firebaseConfig JSON 붙여넣기 (브라우저에 바로 연결하거나 index.html 상단에 입력)",
-        resetFirebaseConfig: "연결 해제",
+        firebaseConfigLabel: "firebaseConfig 붙여넣기 (Firebase 콘솔 JS 코드 또는 JSON 모두 지원)",
+        resetFirebaseConfig: "기본 설정 복원",
         connectFirebase: "설정 저장 및 연결",
+        copyDomain: "도메인 복사",
+        openAuthConsole: "Firebase 도메인 설정 열기",
+        unauthorizedDomainAlert: "현재 도메인({host})이 Firebase 승인된 도메인에 등록되지 않아 Google 로그인이 차단되었습니다. 아래 도메인을 복사해 Firebase 콘솔에 추가해 주세요.",
+        domainGuideLabel: "GitHub Pages / Netlify 배포 시 승인된 도메인에 추가할 현재 주소:",
+        toastDomainCopied: "도메인이 복사되었습니다: {host}",
+        toastPopupBlocked: "브라우저에서 로그인 팝업이 차단되었습니다. 팝업 허용 후 다시 시도해 주세요.",
         toastSaved: "체중 기록이 저장되었습니다.",
         toastUpdated: "기록이 수정되었습니다.",
         toastDeleted: "기록이 삭제되었습니다.",
@@ -2622,8 +2629,8 @@
         toastSampleLoaded: "최근 14일 예시 데이터를 불러왔습니다.",
         toastCleared: "모든 데이터를 초기화했습니다.",
         toastFirebaseConnected: "Firebase 연결 완료. 이제 Google 로그인을 사용할 수 있습니다.",
-        toastFirebaseInvalid: "유효한 firebaseConfig JSON 형식이 아닙니다. (apiKey, projectId 필수)",
-        toastFirebaseDisconnected: "Firebase 연결을 해제하고 로컬 모드로 전환했습니다.",
+        toastFirebaseInvalid: "유효한 firebaseConfig 형식이 아닙니다. (apiKey, projectId 필수)",
+        toastFirebaseDisconnected: "기본 Firebase 설정으로 복원했습니다.",
         toastSignInSuccess: "{name}님으로 로그인하여 클라우드와 동기화했습니다.",
         toastSignOutSuccess: "로그아웃되었습니다. 로컬 모드로 전환합니다.",
         toastAuthError: "로그인 중 오류가 발생했습니다: {msg}",
@@ -2773,15 +2780,21 @@
         confirmClearAllTitle: "Reset All Data",
         confirmClearAllMsg: "All weight logs, goals, and height settings will be permanently removed.",
         firebaseModalTitle: "Firebase Google Sign-In & Cloud Sync",
-        firebaseModalIntro: "You are currently using local browser storage. Connect a Firebase project to sync across phone and desktop.",
+        firebaseModalIntro: "Firebase is pre-connected for immediate Google Sign-In. When hosting on GitHub Pages or Netlify, add your domain to Firebase Authorized domains or paste your own firebaseConfig below.",
         firebaseSteps: [
-          "Create a Firebase project and enable Google under Authentication → Sign-in method.",
-          "Add your hosted domain (e.g., github.io or netlify.app) to Authorized domains.",
-          "Enable Firestore Database and paste your web firebaseConfig JSON below or directly inside index.html."
+          "Enable Google under Firebase Console → Authentication → Sign-in method.",
+          "Add your hosted domain (e.g., username.github.io) under Authentication → Settings → Authorized domains.",
+          "To use your own Firebase project, paste either the JS firebaseConfig snippet or JSON below."
         ],
-        firebaseConfigLabel: "Paste firebaseConfig JSON (connects immediately or edit index.html)",
-        resetFirebaseConfig: "Disconnect",
+        firebaseConfigLabel: "Paste firebaseConfig (supports Firebase Console JS snippet or JSON)",
+        resetFirebaseConfig: "Restore Default",
         connectFirebase: "Save & Connect",
+        copyDomain: "Copy Domain",
+        openAuthConsole: "Open Authorized Domains",
+        unauthorizedDomainAlert: "Google Sign-In was blocked because {host} is not listed in Firebase Authorized domains yet. Copy the domain below and add it in Firebase Console.",
+        domainGuideLabel: "Current host to add in Firebase Authorized domains:",
+        toastDomainCopied: "Copied domain: {host}",
+        toastPopupBlocked: "Sign-in popup was blocked by your browser. Please allow popups and try again.",
         toastSaved: "Weight entry saved.",
         toastUpdated: "Entry updated.",
         toastDeleted: "Entry deleted.",
@@ -2797,8 +2810,8 @@
         toastSampleLoaded: "Loaded 14 days of sample data.",
         toastCleared: "All data has been reset.",
         toastFirebaseConnected: "Firebase connected. You can now sign in with Google.",
-        toastFirebaseInvalid: "Invalid firebaseConfig JSON (apiKey and projectId required).",
-        toastFirebaseDisconnected: "Firebase disconnected. Switched to local mode.",
+        toastFirebaseInvalid: "Invalid firebaseConfig format (apiKey and projectId required).",
+        toastFirebaseDisconnected: "Restored default Firebase configuration.",
         toastSignInSuccess: "Signed in as {name}. Cloud sync active.",
         toastSignOutSuccess: "Signed out. Switched to local mode.",
         toastAuthError: "Sign-in error: {msg}",
@@ -2948,15 +2961,21 @@
         confirmClearAllTitle: "全データの初期化",
         confirmClearAllMsg: "すべての体重記録・目標・身長設定が削除されます。元に戻せません。",
         firebaseModalTitle: "Firebase Googleログインと同期設定",
-        firebaseModalIntro: "現在はブラウザのローカル保存モードで動作しています。スマホとPCで同期するにはFirebaseを接続してください。",
+        firebaseModalIntro: "Firebaseは接続済みです。GitHub PagesやNetlifyでGoogleログインを使うには、承認済みドメインに現在のドメインを追加するか、ご自身のfirebaseConfigを貼り付けてください。",
         firebaseSteps: [
-          "Firebaseコンソールでプロジェクトを作成し、AuthenticationでGoogleログインを有効にします。",
-          "承認済みドメインに公開URL（github.io / netlify.app等）を追加します。",
-          "Firestore Databaseを作成し、firebaseConfig JSONを下に貼り付けるかindex.html先頭に記入します。"
+          "Firebaseコンソール → Authentication → Sign-in methodでGoogleログインを有効にします。",
+          "Authentication → Settings → 承認済みドメインに公開ドメイン（例：username.github.io）を追加します。",
+          "ご自身のプロジェクトを使う場合は、JS形式またはJSON形式のfirebaseConfigを下に貼り付けて保存します。"
         ],
-        firebaseConfigLabel: "firebaseConfig JSONを貼り付け",
-        resetFirebaseConfig: "接続解除",
+        firebaseConfigLabel: "firebaseConfigを貼り付け（JSコード / JSON両対応）",
+        resetFirebaseConfig: "初期設定に戻す",
         connectFirebase: "保存して接続",
+        copyDomain: "ドメインをコピー",
+        openAuthConsole: "承認済みドメイン設定を開く",
+        unauthorizedDomainAlert: "現在のドメイン（{host}）がFirebaseの承認済みドメイン未登録のためブロックされました。下のドメインをコピーして追加してください。",
+        domainGuideLabel: "承認済みドメインに追加する現在のホスト名：",
+        toastDomainCopied: "ドメインをコピーしました：{host}",
+        toastPopupBlocked: "ポップアップがブロックされました。ブラウザでポップアップを許可して再試行してください。",
         toastSaved: "体重を記録しました。",
         toastUpdated: "記録を更新しました。",
         toastDeleted: "記録を削除しました。",
@@ -2972,8 +2991,8 @@
         toastSampleLoaded: "14日分のサンプルデータを読み込みました。",
         toastCleared: "すべてのデータを初期化しました。",
         toastFirebaseConnected: "Firebaseに接続しました。Googleでログインできます。",
-        toastFirebaseInvalid: "有効なfirebaseConfig JSONではありません。",
-        toastFirebaseDisconnected: "Firebase接続を解除しローカルモードに戻りました。",
+        toastFirebaseInvalid: "有効なfirebaseConfig形式ではありません。（apiKeyとprojectIdが必要）",
+        toastFirebaseDisconnected: "デフォルトのFirebase設定に戻しました。",
         toastSignInSuccess: "{name}としてログインし同期を開始しました。",
         toastSignOutSuccess: "ログアウトしました。",
         toastAuthError: "ログインエラー：{msg}",
@@ -3123,15 +3142,21 @@
         confirmClearAllTitle: "清空全部数据",
         confirmClearAllMsg: "所有体重记录、目标和身高设置将被永久清除，无法恢复。",
         firebaseModalTitle: "Firebase Google 登录与云端同步",
-        firebaseModalIntro: "当前运行在浏览器本地存储模式。如需在手机与电脑之间实时同步，请连接 Firebase 项目。",
+        firebaseModalIntro: "Firebase 已默认连接。部署到 GitHub Pages 或 Netlify 后，请在 Firebase 控制台的“已授权域名”中添加当前域名，或在下方粘贴您自己的 firebaseConfig。",
         firebaseSteps: [
-          "在 Firebase 控制台创建项目，并在 Authentication 中启用 Google 登录。",
-          "在已授权域名中添加您的部署域名（如 github.io 或 netlify.app）。",
-          "启用 Firestore Database，将 firebaseConfig JSON 粘贴到下方或直接写入 index.html 顶部。"
+          "在 Firebase 控制台 → Authentication → Sign-in method 中启用 Google 登录。",
+          "在 Authentication → Settings → 已授权域名（Authorized domains）中添加当前部署域名（如 username.github.io）。",
+          "如需切换为自己的 Firebase 项目，可直接粘贴 JS 代码片段或 JSON 配置并保存。"
         ],
-        firebaseConfigLabel: "粘贴 firebaseConfig JSON（立即连接或写入 index.html）",
-        resetFirebaseConfig: "断开连接",
+        firebaseConfigLabel: "粘贴 firebaseConfig（同时支持 Firebase 控制台 JS 代码或 JSON）",
+        resetFirebaseConfig: "恢复默认设置",
         connectFirebase: "保存并连接",
+        copyDomain: "复制域名",
+        openAuthConsole: "打开已授权域名设置",
+        unauthorizedDomainAlert: "当前域名（{host}）尚未加入 Firebase 已授权域名列表，导致 Google 登录被阻止。请复制下方域名并添加到 Firebase 控制台。",
+        domainGuideLabel: "需添加到已授权域名的当前主机名：",
+        toastDomainCopied: "已复制域名：{host}",
+        toastPopupBlocked: "浏览器阻止了登录弹窗，请允许弹窗后重试。",
         toastSaved: "体重记录已保存。",
         toastUpdated: "记录已更新。",
         toastDeleted: "记录已删除。",
@@ -3147,8 +3172,8 @@
         toastSampleLoaded: "已加载近 14 天示例数据。",
         toastCleared: "已清空全部数据。",
         toastFirebaseConnected: "Firebase 已连接，现在可以使用 Google 登录。",
-        toastFirebaseInvalid: "firebaseConfig JSON 无效（需包含 apiKey 与 projectId）。",
-        toastFirebaseDisconnected: "已断开 Firebase 连接并切回本地模式。",
+        toastFirebaseInvalid: "firebaseConfig 格式无效（需包含 apiKey 与 projectId）。",
+        toastFirebaseDisconnected: "已恢复默认 Firebase 设置。",
         toastSignInSuccess: "已作为 {name} 登录并同步云端数据。",
         toastSignOutSuccess: "已退出登录，切换为本地模式。",
         toastAuthError: "登录失败：{msg}",
@@ -3592,10 +3617,78 @@
       }
     }
 
-    function getEffectiveFirebaseConfig() {
-      if (DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) {
-        return DEFAULT_FIREBASE_CONFIG;
+    const OperationType = Object.freeze({
+      CREATE: "create",
+      UPDATE: "update",
+      DELETE: "delete",
+      LIST: "list",
+      GET: "get",
+      WRITE: "write"
+    });
+
+    function handleFirestoreError(error, operationType, path) {
+      const user = state.fb.auth ? state.fb.auth.currentUser : null;
+      const errInfo = {
+        error: error instanceof Error ? error.message : String(error),
+        authInfo: {
+          userId: user ? user.uid : null,
+          email: user ? user.email : null,
+          emailVerified: user ? user.emailVerified : null,
+          isAnonymous: user ? user.isAnonymous : null,
+          tenantId: user ? user.tenantId : null,
+          providerInfo: (user && Array.isArray(user.providerData))
+            ? user.providerData.map((p) => ({ providerId: p.providerId, email: p.email }))
+            : []
+        },
+        operationType,
+        path
+      };
+      console.error("Firestore Error: ", JSON.stringify(errInfo));
+      throw new Error(JSON.stringify(errInfo));
+    }
+
+    function parseFirebaseConfigInput(rawText) {
+      if (!rawText || typeof rawText !== "string") return null;
+      const cleaned = rawText
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/\/\/[^\n]*/g, "")
+        .trim();
+
+      // 1. Try direct strict JSON first
+      try {
+        const direct = JSON.parse(cleaned);
+        if (direct && direct.apiKey && direct.projectId) return direct;
+      } catch (_) {}
+
+      // 2. Extract JS object literal (e.g., `const firebaseConfig = { apiKey: "...", ... };`)
+      const start = cleaned.indexOf("{");
+      const end = cleaned.lastIndexOf("}");
+      if (start === -1 || end === -1 || end <= start) return null;
+      const objSlice = cleaned.slice(start, end + 1);
+
+      // Convert safe JS object literal keys/quotes/trailing commas into JSON
+      const normalizedJson = objSlice
+        .replace(/([{,]\s*)([a-zA-Z_$][\w$]*)(\s*:)/g, '$1"$2"$3')
+        .replace(/:\s*'([^']*)'/g, ': "$1"')
+        .replace(/,\s*([}\]])/g, "$1");
+
+      try {
+        const parsed = JSON.parse(normalizedJson);
+        if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+      } catch (_) {}
+
+      // 3. Fallback regex extraction for known Firebase keys
+      const keys = ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId", "measurementId", "firestoreDatabaseId"];
+      const extracted = {};
+      for (const k of keys) {
+        const match = objSlice.match(new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`));
+        if (match && match[1]) extracted[k] = match[1].trim();
       }
+      if (extracted.apiKey && extracted.projectId) return extracted;
+      return null;
+    }
+
+    function getEffectiveFirebaseConfig() {
       try {
         const stored = localStorage.getItem(STORAGE_KEYS.FB_CONFIG);
         if (stored) {
@@ -3603,7 +3696,22 @@
           if (parsed && parsed.apiKey && parsed.projectId) return parsed;
         }
       } catch (_) {}
+      if (DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) {
+        return DEFAULT_FIREBASE_CONFIG;
+      }
       return null;
+    }
+
+    async function testFirestoreConnection() {
+      if (!state.fb.ready || !state.fb.db || !state.fb.modules) return;
+      const { fsMod } = state.fb.modules;
+      try {
+        await fsMod.getDocFromServer(fsMod.doc(state.fb.db, "test", "connection"));
+      } catch (error) {
+        if (error instanceof Error && error.message.includes("the client is offline")) {
+          console.error("Please check your Firebase configuration.");
+        }
+      }
     }
 
     async function initFirebaseIfConfigured() {
@@ -3624,24 +3732,40 @@
           import(/* @vite-ignore */ `${base}/firebase-firestore.js`)
         ]);
 
+        if (typeof state.fb.unsubAuth === "function") {
+          state.fb.unsubAuth();
+          state.fb.unsubAuth = null;
+        }
+
         const existingApps = appMod.getApps();
-        const app = existingApps.length ? existingApps[0] : appMod.initializeApp(cfg);
+        for (const existingApp of existingApps) {
+          try { await appMod.deleteApp(existingApp); } catch (_) {}
+        }
+
+        const app = appMod.initializeApp(cfg);
         const auth = authMod.getAuth(app);
-        const db = fsMod.getFirestore(app);
+        const db = cfg.firestoreDatabaseId
+          ? fsMod.getFirestore(app, cfg.firestoreDatabaseId)
+          : fsMod.getFirestore(app);
 
         state.fb.modules = { appMod, authMod, fsMod };
         state.fb.app = app;
         state.fb.auth = auth;
         state.fb.db = db;
+        state.fb.activeConfig = cfg;
+        state.fb.profileExists = false;
         state.fb.ready = true;
 
-        authMod.onAuthStateChanged(auth, async (user) => {
+        testFirestoreConnection();
+
+        state.fb.unsubAuth = authMod.onAuthStateChanged(auth, async (user) => {
           state.fb.user = user || null;
           renderAuthArea();
           renderFooterMode();
           if (user) {
             await syncFromFirestore(user.uid);
           } else {
+            state.fb.profileExists = false;
             loadLocalData();
             checkNewBadgeToasts(true);
             renderAll();
@@ -3664,11 +3788,26 @@
       if (!state.fb.ready || !state.fb.db) return;
       const { fsMod } = state.fb.modules;
       const db = state.fb.db;
+      const weightsPath = `users/${uid}/weights`;
+      const goalsPath = `users/${uid}/goals`;
+      const profilePath = `users/${uid}/profile/settings`;
+
       try {
+        const weightsQ = fsMod.query(
+          fsMod.collection(db, "users", uid, "weights"),
+          fsMod.where("ownerId", "==", uid),
+          fsMod.limit(500)
+        );
+        const goalsQ = fsMod.query(
+          fsMod.collection(db, "users", uid, "goals"),
+          fsMod.where("ownerId", "==", uid),
+          fsMod.limit(100)
+        );
+
         const [weightsSnap, goalsSnap, profileSnap] = await Promise.all([
-          fsMod.getDocs(fsMod.collection(db, "users", uid, "weights")),
-          fsMod.getDocs(fsMod.collection(db, "users", uid, "goals")),
-          fsMod.getDoc(fsMod.doc(db, "users", uid, "profile", "settings"))
+          fsMod.getDocs(weightsQ).catch((e) => handleFirestoreError(e, OperationType.LIST, weightsPath)),
+          fsMod.getDocs(goalsQ).catch((e) => handleFirestoreError(e, OperationType.LIST, goalsPath)),
+          fsMod.getDoc(fsMod.doc(db, "users", uid, "profile", "settings")).catch((e) => handleFirestoreError(e, OperationType.GET, profilePath))
         ]);
 
         const cloudRecords = [];
@@ -3688,11 +3827,12 @@
               title: d.title || "",
               targetWeight: d.targetWeight,
               targetDate: d.targetDate,
-              createdAt: d.createdAt || Date.now()
+              createdAt: d.createdAt && typeof d.createdAt.toMillis === "function" ? d.createdAt.toMillis() : Date.now()
             });
           }
         });
 
+        state.fb.profileExists = profileSnap.exists();
         const hasCloudData = cloudRecords.length > 0 || cloudGoals.length > 0 || profileSnap.exists();
         const hasLocalData = state.records.length > 0 || state.goals.length > 0 || state.profile.heightCm !== null;
 
@@ -3725,105 +3865,184 @@
       const db = state.fb.db;
       const ops = [];
       for (const r of state.records) {
-        ops.push(fsMod.setDoc(fsMod.doc(db, "users", uid, "weights", r.id), {
-          weight: r.weight,
-          timestamp: r.timestamp,
-          memo: r.memo || "",
-          updatedAt: Date.now()
-        }));
+        const path = `users/${uid}/weights/${r.id}`;
+        ops.push(
+          fsMod.setDoc(fsMod.doc(db, "users", uid, "weights", r.id), {
+            ownerId: uid,
+            weight: r.weight,
+            timestamp: r.timestamp,
+            memo: (r.memo || "").slice(0, 80),
+            createdAt: fsMod.serverTimestamp(),
+            updatedAt: fsMod.serverTimestamp()
+          }).catch((e) => handleFirestoreError(e, OperationType.CREATE, path))
+        );
       }
       for (const g of state.goals) {
-        ops.push(fsMod.setDoc(fsMod.doc(db, "users", uid, "goals", g.id), {
-          title: g.title,
-          targetWeight: g.targetWeight,
-          targetDate: g.targetDate,
-          createdAt: g.createdAt || Date.now()
-        }));
+        const path = `users/${uid}/goals/${g.id}`;
+        ops.push(
+          fsMod.setDoc(fsMod.doc(db, "users", uid, "goals", g.id), {
+            ownerId: uid,
+            title: (g.title || "").slice(0, 40),
+            targetWeight: g.targetWeight,
+            targetDate: String(g.targetDate).slice(0, 10),
+            createdAt: fsMod.serverTimestamp(),
+            updatedAt: fsMod.serverTimestamp()
+          }).catch((e) => handleFirestoreError(e, OperationType.CREATE, path))
+        );
       }
-      ops.push(fsMod.setDoc(fsMod.doc(db, "users", uid, "profile", "settings"), {
-        ...state.profile,
-        updatedAt: Date.now()
-      }));
+      const profilePath = `users/${uid}/profile/settings`;
+      ops.push(
+        fsMod.setDoc(fsMod.doc(db, "users", uid, "profile", "settings"), {
+          ownerId: uid,
+          heightCm: state.profile.heightCm,
+          customInitialWeight: state.profile.customInitialWeight,
+          bmiStandard: state.profile.bmiStandard === "who" ? "who" : "asia",
+          activeGoalId: state.profile.activeGoalId || null,
+          createdAt: fsMod.serverTimestamp(),
+          updatedAt: fsMod.serverTimestamp()
+        }).then(() => { state.fb.profileExists = true; })
+          .catch((e) => handleFirestoreError(e, OperationType.CREATE, profilePath))
+      );
       await Promise.all(ops);
     }
 
-    async function cloudSaveWeight(record) {
+    async function cloudSaveWeight(record, isUpdate = false) {
       if (!state.fb.ready || !state.fb.user) return;
       const { fsMod } = state.fb.modules;
+      const uid = state.fb.user.uid;
+      const ref = fsMod.doc(state.fb.db, "users", uid, "weights", record.id);
+      const path = `users/${uid}/weights/${record.id}`;
       try {
-        await fsMod.setDoc(fsMod.doc(state.fb.db, "users", state.fb.user.uid, "weights", record.id), {
-          weight: record.weight,
-          timestamp: record.timestamp,
-          memo: record.memo || "",
-          updatedAt: Date.now()
-        });
+        if (isUpdate) {
+          await fsMod.updateDoc(ref, {
+            weight: record.weight,
+            timestamp: record.timestamp,
+            memo: (record.memo || "").slice(0, 80),
+            updatedAt: fsMod.serverTimestamp()
+          });
+        } else {
+          await fsMod.setDoc(ref, {
+            ownerId: uid,
+            weight: record.weight,
+            timestamp: record.timestamp,
+            memo: (record.memo || "").slice(0, 80),
+            createdAt: fsMod.serverTimestamp(),
+            updatedAt: fsMod.serverTimestamp()
+          });
+        }
       } catch (err) {
-        console.warn("Cloud weight save warning:", err);
+        try { handleFirestoreError(err, isUpdate ? OperationType.UPDATE : OperationType.CREATE, path); } catch (_) {}
       }
     }
 
     async function cloudDeleteWeight(id) {
       if (!state.fb.ready || !state.fb.user) return;
       const { fsMod } = state.fb.modules;
+      const uid = state.fb.user.uid;
+      const path = `users/${uid}/weights/${id}`;
       try {
-        await fsMod.deleteDoc(fsMod.doc(state.fb.db, "users", state.fb.user.uid, "weights", id));
+        await fsMod.deleteDoc(fsMod.doc(state.fb.db, "users", uid, "weights", id));
       } catch (err) {
-        console.warn("Cloud weight delete warning:", err);
+        try { handleFirestoreError(err, OperationType.DELETE, path); } catch (_) {}
       }
     }
 
-    async function cloudSaveGoal(goal) {
+    async function cloudSaveGoal(goal, isUpdate = false) {
       if (!state.fb.ready || !state.fb.user) return;
       const { fsMod } = state.fb.modules;
+      const uid = state.fb.user.uid;
+      const ref = fsMod.doc(state.fb.db, "users", uid, "goals", goal.id);
+      const path = `users/${uid}/goals/${goal.id}`;
       try {
-        await fsMod.setDoc(fsMod.doc(state.fb.db, "users", state.fb.user.uid, "goals", goal.id), {
-          title: goal.title,
-          targetWeight: goal.targetWeight,
-          targetDate: goal.targetDate,
-          createdAt: goal.createdAt || Date.now()
-        });
+        if (isUpdate) {
+          await fsMod.updateDoc(ref, {
+            title: (goal.title || "").slice(0, 40),
+            targetWeight: goal.targetWeight,
+            targetDate: String(goal.targetDate).slice(0, 10),
+            updatedAt: fsMod.serverTimestamp()
+          });
+        } else {
+          await fsMod.setDoc(ref, {
+            ownerId: uid,
+            title: (goal.title || "").slice(0, 40),
+            targetWeight: goal.targetWeight,
+            targetDate: String(goal.targetDate).slice(0, 10),
+            createdAt: fsMod.serverTimestamp(),
+            updatedAt: fsMod.serverTimestamp()
+          });
+        }
       } catch (err) {
-        console.warn("Cloud goal save warning:", err);
+        try { handleFirestoreError(err, isUpdate ? OperationType.UPDATE : OperationType.CREATE, path); } catch (_) {}
       }
     }
 
     async function cloudDeleteGoal(id) {
       if (!state.fb.ready || !state.fb.user) return;
       const { fsMod } = state.fb.modules;
+      const uid = state.fb.user.uid;
+      const path = `users/${uid}/goals/${id}`;
       try {
-        await fsMod.deleteDoc(fsMod.doc(state.fb.db, "users", state.fb.user.uid, "goals", id));
+        await fsMod.deleteDoc(fsMod.doc(state.fb.db, "users", uid, "goals", id));
       } catch (err) {
-        console.warn("Cloud goal delete warning:", err);
+        try { handleFirestoreError(err, OperationType.DELETE, path); } catch (_) {}
       }
     }
 
     async function cloudSaveProfile() {
       if (!state.fb.ready || !state.fb.user) return;
       const { fsMod } = state.fb.modules;
+      const uid = state.fb.user.uid;
+      const ref = fsMod.doc(state.fb.db, "users", uid, "profile", "settings");
+      const path = `users/${uid}/profile/settings`;
+      const payload = {
+        heightCm: state.profile.heightCm,
+        customInitialWeight: state.profile.customInitialWeight,
+        bmiStandard: state.profile.bmiStandard === "who" ? "who" : "asia",
+        activeGoalId: state.profile.activeGoalId || null,
+        updatedAt: fsMod.serverTimestamp()
+      };
       try {
-        await fsMod.setDoc(fsMod.doc(state.fb.db, "users", state.fb.user.uid, "profile", "settings"), {
-          ...state.profile,
-          updatedAt: Date.now()
-        });
+        if (state.fb.profileExists) {
+          await fsMod.updateDoc(ref, payload);
+        } else {
+          await fsMod.setDoc(ref, {
+            ownerId: uid,
+            ...payload,
+            createdAt: fsMod.serverTimestamp()
+          });
+          state.fb.profileExists = true;
+        }
       } catch (err) {
-        console.warn("Cloud profile save warning:", err);
+        try { handleFirestoreError(err, state.fb.profileExists ? OperationType.UPDATE : OperationType.CREATE, path); } catch (_) {}
       }
     }
 
     async function handleGoogleLoginClick() {
       if (!state.fb.configured || !state.fb.ready) {
-        openFirebaseModal();
-        return;
+        const ok = await initFirebaseIfConfigured();
+        if (!ok) {
+          openFirebaseModal(false);
+          return;
+        }
       }
       try {
         const { authMod } = state.fb.modules;
         const provider = new authMod.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
         const res = await authMod.signInWithPopup(state.fb.auth, provider);
         showToast(t("toastSignInSuccess", { name: res.user.displayName || res.user.email || "User" }));
       } catch (err) {
-        if (err && err.code !== "auth/popup-closed-by-user") {
-          showToast(t("toastAuthError", { msg: err.message || err.code || "Unknown" }));
+        const code = err && err.code ? err.code : "";
+        if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return;
+        if (code === "auth/unauthorized-domain") {
+          openFirebaseModal(true);
+          return;
         }
+        if (code === "auth/popup-blocked") {
+          showToast(t("toastPopupBlocked"));
+          return;
+        }
+        showToast(t("toastAuthError", { msg: err && (err.message || err.code) ? (err.message || err.code) : "Unknown" }));
       }
     }
 
@@ -4512,10 +4731,27 @@
       openModal("modal-confirm");
     }
 
-    function openFirebaseModal() {
+    function openFirebaseModal(isUnauthorizedDomain = false) {
       const existing = getEffectiveFirebaseConfig();
       const area = document.getElementById("firebase-config-textarea");
       area.value = existing ? JSON.stringify(existing, null, 2) : "";
+
+      const domainBox = document.getElementById("firebase-domain-box");
+      const alertEl = document.getElementById("firebase-domain-alert");
+      const hostEl = document.getElementById("firebase-current-host");
+      const linkEl = document.getElementById("firebase-console-auth-link");
+      const currentHost = window.location.hostname || "localhost";
+
+      domainBox.style.display = "block";
+      hostEl.textContent = currentHost;
+      alertEl.textContent = isUnauthorizedDomain
+        ? t("unauthorizedDomainAlert", { host: currentHost })
+        : t("domainGuideLabel");
+      const projId = existing && existing.projectId ? existing.projectId : "";
+      linkEl.href = projId
+        ? `https://console.firebase.google.com/project/${encodeURIComponent(projId)}/authentication/settings`
+        : "https://console.firebase.google.com";
+
       openModal("modal-firebase");
     }
 
@@ -4545,7 +4781,7 @@
       };
       state.records.push(record);
       saveLocalData();
-      await cloudSaveWeight(record);
+      await cloudSaveWeight(record, false);
       checkNewBadgeToasts(false);
       renderAll();
       showToast(t("toastSaved"));
@@ -4561,7 +4797,7 @@
         memo: (memo || "").trim().slice(0, 80)
       };
       saveLocalData();
-      await cloudSaveWeight(state.records[idx]);
+      await cloudSaveWeight(state.records[idx], true);
       checkNewBadgeToasts(false);
       renderAll();
       showToast(t("toastUpdated"));
@@ -4578,8 +4814,9 @@
 
     async function saveGoal(id, title, targetWeight, targetDate) {
       const cleanWeight = Math.round(targetWeight * 10) / 10;
+      const isUpdate = Boolean(id);
       let goalObj;
-      if (id) {
+      if (isUpdate) {
         const idx = state.goals.findIndex((g) => g.id === id);
         if (idx !== -1) {
           goalObj = { ...state.goals[idx], title, targetWeight: cleanWeight, targetDate };
@@ -4597,7 +4834,7 @@
         state.profile.activeGoalId = goalObj.id;
       }
       saveLocalData();
-      if (goalObj) await cloudSaveGoal(goalObj);
+      if (goalObj) await cloudSaveGoal(goalObj, isUpdate);
       await cloudSaveProfile();
       checkNewBadgeToasts(false);
       renderAll();
@@ -4675,9 +4912,38 @@
       clone.classList.remove("dark");
       clone.querySelectorAll('script[src*="@vite"], script[src*="@react-refresh"], style[data-vite-dev-id]').forEach((el) => el.remove());
       clone.querySelectorAll(".modal-backdrop.open").forEach((el) => el.classList.remove("open"));
-      ["toast-region", "history-tbody", "history-mobile-list", "badges-grid", "goal-list", "memo-presets"].forEach((id) => {
+      const authArea = clone.querySelector("#auth-area");
+      if (authArea) {
+        authArea.innerHTML = `<button type="button" id="google-login-btn" class="auth-btn"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.09A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.28 14.29a7.21 7.21 0 0 1 0-4.58V6.62H1.29a12 12 0 0 0 0 10.76l3.99-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.62l3.99 3.09c.95-2.85 3.6-4.96 6.72-4.96z"/></svg><span class="auth-btn-label-full" data-i18n="googleSignIn">Google 계정으로 로그인</span><span class="auth-btn-label-short" data-i18n="signInShort">로그인</span></button>`;
+      }
+      [
+        "toast-region", "history-tbody", "history-mobile-list", "badges-grid", "goal-list", "memo-presets",
+        "storage-mode-note", "live-clock", "firebase-current-host", "firebase-domain-alert",
+        "kpi-current-date", "kpi-current-delta", "kpi-weekly-count", "kpi-weekly-delta",
+        "kpi-bmi-sub", "kpi-bmi-badge", "kpi-goal-dday", "kpi-goal-sub",
+        "journey-initial-sub", "journey-current-sub", "journey-target-sub",
+        "journey-remaining-text", "journey-pct-text", "baseline-description",
+        "history-count-sub", "chart-range-sub"
+      ].forEach((id) => {
         const node = clone.querySelector("#" + id);
-        if (node) node.innerHTML = "";
+        if (node) node.textContent = "";
+      });
+      ["kpi-current-val", "kpi-weekly-val", "kpi-bmi-val", "kpi-goal-pct", "journey-initial-val", "journey-current-val", "journey-target-val"].forEach((id) => {
+        const node = clone.querySelector("#" + id);
+        if (node) node.textContent = "—";
+      });
+      const badgesSummary = clone.querySelector("#badges-count-summary");
+      if (badgesSummary) badgesSummary.textContent = "0 / 8";
+      const domainBox = clone.querySelector("#firebase-domain-box");
+      if (domainBox) domainBox.style.display = "none";
+      const consoleLink = clone.querySelector("#firebase-console-auth-link");
+      if (consoleLink) consoleLink.setAttribute("href", "https://console.firebase.google.com");
+      const progressFill = clone.querySelector("#journey-progress-fill");
+      if (progressFill) progressFill.style.width = "0%";
+      clone.querySelectorAll('input:not([type="radio"]):not([type="checkbox"]), textarea').forEach((el) => {
+        el.removeAttribute("value");
+        el.value = "";
+        if (el.tagName === "TEXTAREA") el.textContent = "";
       });
       const htmlString = "<!DOCTYPE html>\n" + clone.outerHTML;
       const blob = new Blob([htmlString], { type: "text/html;charset=utf-8" });
@@ -5080,20 +5346,31 @@
         });
       });
 
+      document.getElementById("copy-host-btn").addEventListener("click", async () => {
+        const host = window.location.hostname || "localhost";
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(host);
+          }
+          showToast(t("toastDomainCopied", { host }));
+        } catch (_) {
+          showToast(host);
+        }
+      });
+
       document.getElementById("save-firebase-config-btn").addEventListener("click", async () => {
         const raw = document.getElementById("firebase-config-textarea").value.trim();
-        try {
-          const parsed = JSON.parse(raw);
-          if (!parsed || !parsed.apiKey || !parsed.projectId) throw new Error("missing fields");
-          localStorage.setItem(STORAGE_KEYS.FB_CONFIG, JSON.stringify(parsed));
-          const ok = await initFirebaseIfConfigured();
-          if (ok) {
-            closeModal("modal-firebase");
-            showToast(t("toastFirebaseConnected"));
-          } else {
-            showToast(t("toastFirebaseInvalid"));
-          }
-        } catch (_) {
+        const parsed = parseFirebaseConfigInput(raw);
+        if (!parsed || !parsed.apiKey || !parsed.projectId) {
+          showToast(t("toastFirebaseInvalid"));
+          return;
+        }
+        localStorage.setItem(STORAGE_KEYS.FB_CONFIG, JSON.stringify(parsed));
+        const ok = await initFirebaseIfConfigured();
+        if (ok) {
+          closeModal("modal-firebase");
+          showToast(t("toastFirebaseConnected"));
+        } else {
           showToast(t("toastFirebaseInvalid"));
         }
       });
@@ -5104,10 +5381,7 @@
           try { await state.fb.modules.authMod.signOut(state.fb.auth); } catch (_) {}
         }
         state.fb.user = null;
-        state.fb.ready = false;
-        state.fb.configured = Boolean(DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId);
-        renderAuthArea();
-        renderFooterMode();
+        await initFirebaseIfConfigured();
         closeModal("modal-firebase");
         showToast(t("toastFirebaseDisconnected"));
       });

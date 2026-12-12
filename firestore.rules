@@ -1,0 +1,176 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global hardened helper primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation Blueprint: WeightEntry
+    function isValidWeight(data, userId) {
+      return data.keys().hasAll(['ownerId', 'weight', 'timestamp', 'memo', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'weight', 'timestamp', 'memo', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && (data.weight is int || data.weight is float)
+        && data.weight >= 20
+        && data.weight <= 350
+        && (data.timestamp is int || data.timestamp is float)
+        && data.timestamp > 0
+        && data.memo is string
+        && data.memo.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: GoalMilestone
+    function isValidGoal(data, userId) {
+      return data.keys().hasAll(['ownerId', 'title', 'targetWeight', 'targetDate', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'targetWeight', 'targetDate', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.title is string
+        && data.title.size() <= 40
+        && (data.targetWeight is int || data.targetWeight is float)
+        && data.targetWeight >= 20
+        && data.targetWeight <= 350
+        && data.targetDate is string
+        && data.targetDate.size() == 10
+        && data.targetDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: UserProfile
+    function isValidProfile(data, userId) {
+      return data.keys().hasAll(['ownerId', 'bmiStandard', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'heightCm', 'customInitialWeight', 'bmiStandard', 'activeGoalId', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && (!('heightCm' in data) || data.heightCm == null || ((data.heightCm is int || data.heightCm is float) && data.heightCm >= 80 && data.heightCm <= 250))
+        && (!('customInitialWeight' in data) || data.customInitialWeight == null || ((data.customInitialWeight is int || data.customInitialWeight is float) && data.customInitialWeight >= 20 && data.customInitialWeight <= 350))
+        && data.bmiStandard is string
+        && data.bmiStandard in ['asia', 'who']
+        && (!('activeGoalId' in data) || data.activeGoalId == null || isValidId(data.activeGoalId))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Collection: /users/{userId}/weights/{weightId}
+    match /users/{userId}/weights/{weightId} {
+      allow get: if isVerifiedOwner(userId)
+        && isValidId(weightId)
+        && (resource == null || existing().ownerId == request.auth.uid);
+
+      allow list: if isVerifiedOwner(userId)
+        && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(weightId)
+        && isValidWeight(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(weightId)
+        && isValidWeight(incoming(), userId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['weight', 'timestamp', 'memo', 'updatedAt']);
+
+      allow delete: if isVerifiedOwner(userId)
+        && isValidId(weightId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // Collection: /users/{userId}/goals/{goalId}
+    match /users/{userId}/goals/{goalId} {
+      allow get: if isVerifiedOwner(userId)
+        && isValidId(goalId)
+        && (resource == null || existing().ownerId == request.auth.uid);
+
+      allow list: if isVerifiedOwner(userId)
+        && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(goalId)
+        && isValidGoal(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(goalId)
+        && isValidGoal(incoming(), userId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'targetWeight', 'targetDate', 'updatedAt']);
+
+      allow delete: if isVerifiedOwner(userId)
+        && isValidId(goalId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // Collection: /users/{userId}/profile/{docId} (restricted to 'settings')
+    match /users/{userId}/profile/{docId} {
+      allow get: if isVerifiedOwner(userId)
+        && docId == 'settings'
+        && (resource == null || existing().ownerId == request.auth.uid);
+
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && docId == 'settings'
+        && isValidProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && docId == 'settings'
+        && isValidProfile(incoming(), userId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['heightCm', 'customInitialWeight', 'bmiStandard', 'activeGoalId', 'updatedAt']);
+
+      allow delete: if isVerifiedOwner(userId)
+        && docId == 'settings'
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}
