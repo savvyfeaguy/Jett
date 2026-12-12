@@ -350,6 +350,76 @@
       color: var(--text-primary);
     }
 
+    .demo-preview-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 18px;
+      background-color: var(--accent-bronze-soft);
+      border: 1px solid var(--accent-bronze-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-plinth);
+    }
+
+    .demo-preview-banner.hidden {
+      display: none;
+    }
+
+    .demo-banner-copy {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.86rem;
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .demo-banner-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-bronze);
+      border: 1px solid var(--accent-bronze-border);
+      background-color: var(--bg-card);
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }
+
+    .demo-banner-cta {
+      flex-shrink: 0;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent-primary);
+      background-color: var(--accent-primary);
+      color: #F7F5F0;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms var(--ease-calm);
+    }
+
+    .demo-banner-cta:hover {
+      background-color: var(--accent-primary-hover);
+    }
+
+    @media (max-width: 640px) {
+      .demo-preview-banner {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px 14px;
+      }
+      .demo-banner-cta {
+        width: 100%;
+      }
+    }
+
     /* =====================================================================
        Main Architectural Canvas
     ===================================================================== */
@@ -1952,6 +2022,15 @@
        Main Content
   =================================================================== -->
   <main id="top" class="main-container">
+    <!-- Logged-Out Demo Showcase Banner (Hidden Automatically Once Signed In) -->
+    <section id="demo-preview-banner" class="demo-preview-banner" aria-live="polite">
+      <div class="demo-banner-copy">
+        <span class="demo-banner-tag" data-i18n="demoBannerTag">예시 화면</span>
+        <span data-i18n="demoBannerMsg">현재 화면은 예시 데이터 미리보기입니다. Google 로그인 후 개인 체중·BMI·목표 기록이 계정에 안전하게 저장·관리됩니다.</span>
+      </div>
+      <button type="button" id="demo-banner-login-btn" class="demo-banner-cta" data-i18n="googleSignIn">Google 계정으로 로그인</button>
+    </section>
+
     <!-- Gallery Hero Plinth + Integrated 4-Pillar Measurement Strip -->
     <section class="gallery-plinth" aria-label="Studio summary and key metrics">
       <div class="hero-frieze">
@@ -2671,8 +2750,12 @@
         historyEmptySearch: "검색 조건과 일치하는 기록이 없습니다.",
         logFirstEntry: "첫 체중 기록하기",
         loadSampleData: "예시 데이터로 미리보기",
-        storageLocalNote: "로컬 모드 · 데이터는 이 브라우저에 안전하게 저장됩니다",
-        storageCloudNote: "클라우드 동기화 활성 · {email}",
+        storageLocalNote: "예시 화면 미리보기 · Google 로그인 후 개인 체중 기록이 클라우드에 저장됩니다",
+        storageCloudNote: "클라우드 개인 저장 활성 · {email}",
+        demoBannerTag: "예시 화면",
+        demoBannerMsg: "현재 화면은 예시 데이터 미리보기입니다. Google 로그인 후 개인 체중·BMI·목표 기록이 계정에 안전하게 저장·관리됩니다.",
+        loginToSave: "Google 로그인 후 기록 저장",
+        toastLoginRequired: "Google 계정으로 로그인해야 개인 체중 데이터를 저장·수정할 수 있습니다.",
         firebaseGuideLink: "Firebase 클라우드 설정 안내",
         clearAllData: "전체 데이터 초기화",
         heightModalTitle: "신장 및 BMI 기준 설정",
@@ -2736,7 +2819,7 @@
         toastFirebaseInvalid: "유효한 firebaseConfig 형식이 아닙니다. (apiKey, projectId 필수)",
         toastFirebaseDisconnected: "기본 Firebase 설정으로 복원했습니다.",
         toastSignInSuccess: "{name}님으로 로그인하여 클라우드와 동기화했습니다.",
-        toastSignOutSuccess: "로그아웃되었습니다. 로컬 모드로 전환합니다.",
+        toastSignOutSuccess: "로그아웃되었습니다. 개인 기록은 보호되며 예시 화면으로 전환합니다.",
         toastAuthError: "로그인 중 오류가 발생했습니다: {msg}",
         invalidWeight: "올바른 체중(20~350 kg)을 입력해 주세요."
       },
@@ -2856,8 +2939,12 @@
         historyEmptySearch: "No records match your search.",
         logFirstEntry: "Log First Weight",
         loadSampleData: "Preview with Sample Data",
-        storageLocalNote: "Local mode · Data is stored privately in this browser",
-        storageCloudNote: "Cloud sync active · {email}",
+        storageLocalNote: "Sample preview mode · Sign in with Google to save your personal records",
+        storageCloudNote: "Private cloud sync active · {email}",
+        demoBannerTag: "Sample Preview",
+        demoBannerMsg: "You are viewing sample demo data. Sign in with Google to privately store and manage your own weight, BMI, and goals.",
+        loginToSave: "Sign in with Google to Save",
+        toastLoginRequired: "Please sign in with Google to save or edit your personal weight records.",
         firebaseGuideLink: "Firebase Cloud Sync Guide",
         clearAllData: "Reset All Data",
         heightModalTitle: "Height & BMI Standard",
@@ -2921,7 +3008,7 @@
         toastFirebaseInvalid: "Invalid firebaseConfig format (apiKey and projectId required).",
         toastFirebaseDisconnected: "Restored default Firebase configuration.",
         toastSignInSuccess: "Signed in as {name}. Cloud sync active.",
-        toastSignOutSuccess: "Signed out. Switched to local mode.",
+        toastSignOutSuccess: "Signed out. Your personal data is cleared and sample preview is shown.",
         toastAuthError: "Sign-in error: {msg}",
         invalidWeight: "Please enter a valid weight between 20 and 350 kg."
       },
@@ -3041,8 +3128,12 @@
         historyEmptySearch: "検索条件に一致する記録がありません。",
         logFirstEntry: "最初の体重を記録",
         loadSampleData: "サンプルデータで試す",
-        storageLocalNote: "ローカルモード · データはこのブラウザに保存されます",
-        storageCloudNote: "クラウド同期中 · {email}",
+        storageLocalNote: "サンプル表示モード · Googleログイン後に個人の記録が保存されます",
+        storageCloudNote: "個人クラウド同期中 · {email}",
+        demoBannerTag: "サンプル画面",
+        demoBannerMsg: "現在はサンプルデータのプレビュー表示です。Googleでログインすると個人の体重・BMI・目標が安全に保存・管理されます。",
+        loginToSave: "Googleログインして記録を保存",
+        toastLoginRequired: "個人の体重データを保存・編集するにはGoogleログインが必要です。",
         firebaseGuideLink: "Firebaseクラウド同期設定",
         clearAllData: "すべてのデータを初期化",
         heightModalTitle: "身長とBMI基準の設定",
@@ -3106,7 +3197,7 @@
         toastFirebaseInvalid: "有効なfirebaseConfig形式ではありません。（apiKeyとprojectIdが必要）",
         toastFirebaseDisconnected: "デフォルトのFirebase設定に戻しました。",
         toastSignInSuccess: "{name}としてログインし同期を開始しました。",
-        toastSignOutSuccess: "ログアウトしました。",
+        toastSignOutSuccess: "ログアウトしました。個人データは非表示となりサンプル画面に戻ります。",
         toastAuthError: "ログインエラー：{msg}",
         invalidWeight: "20〜350 kgの範囲で正しい数値を入力してください。"
       },
@@ -3226,8 +3317,12 @@
         historyEmptySearch: "未找到匹配的记录。",
         logFirstEntry: "记录第一笔体重",
         loadSampleData: "加载示例数据预览",
-        storageLocalNote: "本地模式 · 数据安全保存在当前浏览器中",
-        storageCloudNote: "云端同步已开启 · {email}",
+        storageLocalNote: "示例预览模式 · 登录 Google 后将安全保存您的个人记录",
+        storageCloudNote: "个人云端同步已开启 · {email}",
+        demoBannerTag: "示例预览",
+        demoBannerMsg: "当前为示例数据预览。登录 Google 账号后，您的个人体重、BMI 与目标数据将独立保存和管理。",
+        loginToSave: "登录 Google 后保存记录",
+        toastLoginRequired: "请先登录 Google 账号，再保存或修改您的个人体重记录。",
         firebaseGuideLink: "Firebase 云端同步配置指南",
         clearAllData: "清空全部数据",
         heightModalTitle: "身高与 BMI 标准设置",
@@ -3291,7 +3386,7 @@
         toastFirebaseInvalid: "firebaseConfig 格式无效（需包含 apiKey 与 projectId）。",
         toastFirebaseDisconnected: "已恢复默认 Firebase 设置。",
         toastSignInSuccess: "已作为 {name} 登录并同步云端数据。",
-        toastSignOutSuccess: "已退出登录，切换为本地模式。",
+        toastSignOutSuccess: "已退出登录，个人数据已隐藏并切回示例预览画面。",
         toastAuthError: "登录失败：{msg}",
         invalidWeight: "请输入 20 至 350 kg 之间的有效体重。"
       }
@@ -3325,6 +3420,7 @@
       unlockedBadges: new Set(),
       chartInstance: null,
       confirmAction: null,
+      isDemoMode: true,
       fb: {
         configured: false,
         ready: false,
@@ -3694,9 +3790,84 @@
     }
 
     /* =====================================================================
-       5. Local Persistence & Firebase Modular SDK v10+ Sync
+       5. UI Preferences, Read-Only Demo Showcase & Per-User Firebase Sync
     ===================================================================== */
-    function loadLocalData() {
+    function isSignedInUser() {
+      return Boolean(state.fb.ready && state.fb.user && !state.isDemoMode);
+    }
+
+    function requireSignedIn(triggerLogin = true) {
+      if (isSignedInUser()) return true;
+      showToast(t("toastLoginRequired"));
+      if (triggerLogin) {
+        const fbModal = document.getElementById("modal-firebase");
+        if (!fbModal || !fbModal.classList.contains("open")) {
+          handleGoogleLoginClick();
+        }
+      }
+      return false;
+    }
+
+    function buildDemoShowcaseData() {
+      const now = Date.now();
+      const day = 86400000;
+      const presets = t("memoPresets");
+      const sampleWeights = [71.4, 71.1, 70.9, 71.0, 70.6, 70.3, 70.1, 69.9, 70.0, 69.6, 69.4, 69.1, 68.9, 68.6];
+      const records = sampleWeights.map((w, i) => {
+        const d = new Date(now - (sampleWeights.length - 1 - i) * day);
+        d.setHours(7, 30 + (i % 4) * 5, 0, 0);
+        return {
+          id: `demo_w_${i + 1}`,
+          weight: w,
+          timestamp: d.getTime(),
+          memo: i % 3 === 0 ? presets[0] : (i % 3 === 1 ? presets[1] : "")
+        };
+      });
+      const g1 = {
+        id: "demo_g_1",
+        title: t("defaultGoalTitle", { n: 1 }),
+        targetWeight: 67.0,
+        targetDate: toLocalDateStr(new Date(now + 21 * day)),
+        createdAt: now
+      };
+      const g2 = {
+        id: "demo_g_2",
+        title: t("defaultGoalTitle", { n: 2 }),
+        targetWeight: 65.0,
+        targetDate: toLocalDateStr(new Date(now + 60 * day)),
+        createdAt: now + 1
+      };
+      return {
+        records,
+        goals: [g1, g2],
+        profile: {
+          heightCm: 173,
+          customInitialWeight: null,
+          bmiStandard: "asia",
+          activeGoalId: g1.id
+        }
+      };
+    }
+
+    function enterDemoPreviewMode() {
+      state.isDemoMode = true;
+      state.fb.profileExists = false;
+      state.searchQuery = "";
+      const searchEl = document.getElementById("history-search");
+      if (searchEl) searchEl.value = "";
+      const weightEl = document.getElementById("input-weight");
+      if (weightEl) weightEl.value = "";
+      const memoEl = document.getElementById("input-memo");
+      if (memoEl) memoEl.value = "";
+      const demo = buildDemoShowcaseData();
+      state.records = demo.records;
+      state.goals = demo.goals;
+      state.profile = demo.profile;
+      checkNewBadgeToasts(true);
+      renderAll();
+    }
+
+    function loadPreferencesOnly() {
       try {
         const savedLang = localStorage.getItem(STORAGE_KEYS.LANG);
         if (savedLang && I18N[savedLang]) state.lang = savedLang;
@@ -3708,30 +3879,16 @@
           state.theme = "dark";
         }
 
-        const raw = localStorage.getItem(STORAGE_KEYS.DATA);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.records)) state.records = parsed.records;
-          if (Array.isArray(parsed.goals)) state.goals = parsed.goals;
-          if (parsed.profile && typeof parsed.profile === "object") {
-            state.profile = { ...state.profile, ...parsed.profile };
-          }
-        }
+        // Never keep personal health data in shared browser localStorage
+        localStorage.removeItem(STORAGE_KEYS.DATA);
       } catch (err) {
-        console.warn("Local data load warning:", err);
+        console.warn("Preferences load warning:", err);
       }
     }
 
     function saveLocalData() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.DATA, JSON.stringify({
-          records: state.records,
-          goals: state.goals,
-          profile: state.profile
-        }));
-      } catch (err) {
-        console.warn("Local data save warning:", err);
-      }
+      // Personal weight data is strictly persisted per signed-in Google account in Firestore,
+      // never written to shared localStorage so logged-out screens stay isolated.
     }
 
     const OperationType = Object.freeze({
@@ -3881,15 +4038,19 @@
 
           state.fb.unsubAuth = authMod.onAuthStateChanged(auth, async (user) => {
             state.fb.user = user || null;
-            renderAuthArea();
-            renderFooterMode();
             if (user) {
+              state.isDemoMode = false;
+              state.fb.profileExists = false;
+              state.records = [];
+              state.goals = [];
+              state.profile = { heightCm: null, customInitialWeight: null, bmiStandard: "asia", activeGoalId: null };
+              state.searchQuery = "";
+              const searchEl = document.getElementById("history-search");
+              if (searchEl) searchEl.value = "";
+              renderAll();
               await syncFromFirestore(user.uid);
             } else {
-              state.fb.profileExists = false;
-              loadLocalData();
-              checkNewBadgeToasts(true);
-              renderAll();
+              enterDemoPreviewMode();
             }
           });
 
@@ -3910,7 +4071,7 @@
               console.warn("Firebase fallback init error:", fallbackErr);
             }
           }
-          console.warn("Firebase init fallback to localStorage:", err);
+          console.warn("Firebase init fallback:", err);
           state.fb.ready = false;
           renderAuthArea();
           renderFooterMode();
@@ -3950,6 +4111,9 @@
           fsMod.getDoc(fsMod.doc(db, "users", uid, "profile", "settings")).catch((e) => handleFirestoreError(e, OperationType.GET, profilePath))
         ]);
 
+        // Abort applying stale fetch if user signed out or switched accounts mid-request
+        if (!state.fb.user || state.fb.user.uid !== uid) return;
+
         const cloudRecords = [];
         weightsSnap.forEach((docSnap) => {
           const d = docSnap.data();
@@ -3972,31 +4136,55 @@
           }
         });
 
+        state.isDemoMode = false;
         state.fb.profileExists = profileSnap.exists();
-        const hasCloudData = cloudRecords.length > 0 || cloudGoals.length > 0 || profileSnap.exists();
-        const hasLocalData = state.records.length > 0 || state.goals.length > 0 || state.profile.heightCm !== null;
-
-        if (!hasCloudData && hasLocalData) {
-          await pushAllLocalToFirestore(uid);
+        state.records = cloudRecords;
+        state.goals = cloudGoals;
+        if (profileSnap.exists()) {
+          const p = profileSnap.data();
+          state.profile = {
+            heightCm: typeof p.heightCm === "number" ? p.heightCm : null,
+            customInitialWeight: typeof p.customInitialWeight === "number" ? p.customInitialWeight : null,
+            bmiStandard: p.bmiStandard === "who" ? "who" : "asia",
+            activeGoalId: p.activeGoalId || null
+          };
         } else {
-          state.records = cloudRecords;
-          state.goals = cloudGoals;
-          if (profileSnap.exists()) {
-            const p = profileSnap.data();
-            state.profile = {
-              heightCm: typeof p.heightCm === "number" ? p.heightCm : null,
-              customInitialWeight: typeof p.customInitialWeight === "number" ? p.customInitialWeight : null,
-              bmiStandard: p.bmiStandard === "who" ? "who" : "asia",
-              activeGoalId: p.activeGoalId || null
-            };
-          }
-          saveLocalData();
+          state.profile = {
+            heightCm: null,
+            customInitialWeight: null,
+            bmiStandard: "asia",
+            activeGoalId: null
+          };
         }
         checkNewBadgeToasts(true);
         renderAll();
       } catch (err) {
-        console.warn("Firestore sync error (continuing with local cache):", err);
+        console.warn("Firestore sync error:", err);
       }
+    }
+
+    async function cloudClearAllUserData(uid) {
+      if (!state.fb.ready || !state.fb.db) return;
+      const { fsMod } = state.fb.modules;
+      const db = state.fb.db;
+      const ops = [];
+      for (const r of state.records) {
+        const path = `users/${uid}/weights/${r.id}`;
+        ops.push(fsMod.deleteDoc(fsMod.doc(db, "users", uid, "weights", r.id)).catch((e) => handleFirestoreError(e, OperationType.DELETE, path)));
+      }
+      for (const g of state.goals) {
+        const path = `users/${uid}/goals/${g.id}`;
+        ops.push(fsMod.deleteDoc(fsMod.doc(db, "users", uid, "goals", g.id)).catch((e) => handleFirestoreError(e, OperationType.DELETE, path)));
+      }
+      if (state.fb.profileExists) {
+        const profilePath = `users/${uid}/profile/settings`;
+        ops.push(
+          fsMod.deleteDoc(fsMod.doc(db, "users", uid, "profile", "settings"))
+            .then(() => { state.fb.profileExists = false; })
+            .catch((e) => handleFirestoreError(e, OperationType.DELETE, profilePath))
+        );
+      }
+      await Promise.all(ops);
     }
 
     async function pushAllLocalToFirestore(uid) {
@@ -4278,6 +4466,17 @@
           </button>
         `;
         document.getElementById("google-login-btn").addEventListener("click", handleGoogleLoginClick);
+      }
+    }
+
+    function renderDemoBanner() {
+      const banner = document.getElementById("demo-preview-banner");
+      if (banner) {
+        banner.classList.toggle("hidden", isSignedInUser());
+      }
+      const saveBtn = document.getElementById("save-weight-btn");
+      if (saveBtn) {
+        saveBtn.textContent = isSignedInUser() ? t("saveRecord") : t("loginToSave");
       }
     }
 
@@ -4772,6 +4971,11 @@
       const emptyActionsEl = document.getElementById("history-empty-actions");
       const tableWrap = document.getElementById("history-table-wrap");
 
+      const sampleBtn = document.getElementById("load-sample-btn");
+      if (sampleBtn) {
+        sampleBtn.style.display = isSignedInUser() ? "none" : "";
+      }
+
       if (!filtered.length) {
         tbody.innerHTML = "";
         mobileList.innerHTML = "";
@@ -4846,6 +5050,7 @@
 
     function renderAll() {
       applyStaticI18n();
+      renderDemoBanner();
       renderAuthArea();
       renderFooterMode();
       renderKpis();
@@ -4922,6 +5127,7 @@
        10. CRUD Operations
     ===================================================================== */
     async function addWeightEntry(weight, timestamp, memo) {
+      if (!requireSignedIn()) return;
       const record = {
         id: genId("w"),
         weight: Math.round(weight * 10) / 10,
@@ -4929,7 +5135,6 @@
         memo: (memo || "").trim().slice(0, 80)
       };
       state.records.push(record);
-      saveLocalData();
       await cloudSaveWeight(record, false);
       checkNewBadgeToasts(false);
       renderAll();
@@ -4937,6 +5142,7 @@
     }
 
     async function updateWeightEntry(id, weight, timestamp, memo) {
+      if (!requireSignedIn()) return;
       const idx = state.records.findIndex((r) => r.id === id);
       if (idx === -1) return;
       state.records[idx] = {
@@ -4945,7 +5151,6 @@
         timestamp,
         memo: (memo || "").trim().slice(0, 80)
       };
-      saveLocalData();
       await cloudSaveWeight(state.records[idx], true);
       checkNewBadgeToasts(false);
       renderAll();
@@ -4953,8 +5158,8 @@
     }
 
     async function deleteWeightEntry(id) {
+      if (!requireSignedIn()) return;
       state.records = state.records.filter((r) => r.id !== id);
-      saveLocalData();
       await cloudDeleteWeight(id);
       checkNewBadgeToasts(true);
       renderAll();
@@ -4962,6 +5167,7 @@
     }
 
     async function saveGoal(id, title, targetWeight, targetDate) {
+      if (!requireSignedIn()) return;
       const cleanWeight = Math.round(targetWeight * 10) / 10;
       const isUpdate = Boolean(id);
       let goalObj;
@@ -4982,7 +5188,6 @@
         state.goals.push(goalObj);
         state.profile.activeGoalId = goalObj.id;
       }
-      saveLocalData();
       if (goalObj) await cloudSaveGoal(goalObj, isUpdate);
       await cloudSaveProfile();
       checkNewBadgeToasts(false);
@@ -4991,11 +5196,11 @@
     }
 
     async function deleteGoal(id) {
+      if (!requireSignedIn()) return;
       state.goals = state.goals.filter((g) => g.id !== id);
       if (state.profile.activeGoalId === id) {
         state.profile.activeGoalId = state.goals[0] ? state.goals[0].id : null;
       }
-      saveLocalData();
       await cloudDeleteGoal(id);
       await cloudSaveProfile();
       checkNewBadgeToasts(true);
@@ -5004,8 +5209,8 @@
     }
 
     async function selectActiveGoal(id) {
+      if (!requireSignedIn()) return;
       state.profile.activeGoalId = id;
-      saveLocalData();
       await cloudSaveProfile();
       checkNewBadgeToasts(false);
       renderAll();
@@ -5026,6 +5231,7 @@
     }
 
     function exportJsonBackup() {
+      if (!requireSignedIn()) return;
       const payload = {
         app: "david-weight-ledger",
         exportedAt: new Date().toISOString(),
@@ -5039,6 +5245,7 @@
     }
 
     function exportCsvBackup() {
+      if (!requireSignedIn()) return;
       const rows = [["DateTime", "Weight(kg)", "BMI", "Memo"]];
       for (const r of getChronologicalRecords()) {
         const bmi = calcBmi(r.weight, state.profile.heightCm);
@@ -5061,6 +5268,8 @@
       clone.classList.remove("dark");
       clone.querySelectorAll('script[src*="@vite"], script[src*="@react-refresh"], style[data-vite-dev-id]').forEach((el) => el.remove());
       clone.querySelectorAll(".modal-backdrop.open").forEach((el) => el.classList.remove("open"));
+      const demoBanner = clone.querySelector("#demo-preview-banner");
+      if (demoBanner) demoBanner.classList.remove("hidden");
       const authArea = clone.querySelector("#auth-area");
       if (authArea) {
         authArea.innerHTML = `<button type="button" id="google-login-btn" class="auth-btn"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.09A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.28 14.29a7.21 7.21 0 0 1 0-4.58V6.62H1.29a12 12 0 0 0 0 10.76l3.99-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.62l3.99 3.09c.95-2.85 3.6-4.96 6.72-4.96z"/></svg><span class="auth-btn-label-full" data-i18n="googleSignIn">Google 계정으로 로그인</span><span class="auth-btn-label-short" data-i18n="signInShort">로그인</span></button>`;
@@ -5129,6 +5338,7 @@
     }
 
     async function handleImportFile(file) {
+      if (!requireSignedIn()) return;
       try {
         const text = await file.text();
         let importedCount = 0;
@@ -5197,7 +5407,6 @@
           return;
         }
 
-        saveLocalData();
         if (state.fb.user) await pushAllLocalToFirestore(state.fb.user.uid);
         checkNewBadgeToasts(false);
         renderAll();
@@ -5209,38 +5418,8 @@
     }
 
     async function loadSampleDataset() {
-      const now = Date.now();
-      const day = 86400000;
-      const presets = t("memoPresets");
-      const sampleWeights = [71.4, 71.1, 70.9, 71.0, 70.6, 70.3, 70.1, 69.9, 70.0, 69.6, 69.4, 69.1, 68.9, 68.6];
-      state.records = sampleWeights.map((w, i) => {
-        const d = new Date(now - (sampleWeights.length - 1 - i) * day);
-        d.setHours(7, 30 + (i % 4) * 5, 0, 0);
-        return {
-          id: genId("w"),
-          weight: w,
-          timestamp: d.getTime(),
-          memo: i % 3 === 0 ? presets[0] : (i % 3 === 1 ? presets[1] : "")
-        };
-      });
-
-      const targetDate1 = new Date(now + 21 * day);
-      const targetDate2 = new Date(now + 60 * day);
-      const g1 = { id: genId("g"), title: t("defaultGoalTitle", { n: 1 }), targetWeight: 67.0, targetDate: toLocalDateStr(targetDate1), createdAt: now };
-      const g2 = { id: genId("g"), title: t("defaultGoalTitle", { n: 2 }), targetWeight: 65.0, targetDate: toLocalDateStr(targetDate2), createdAt: now + 1 };
-
-      state.goals = [g1, g2];
-      state.profile = {
-        heightCm: 173,
-        customInitialWeight: null,
-        bmiStandard: "asia",
-        activeGoalId: g1.id
-      };
-
-      saveLocalData();
-      if (state.fb.user) await pushAllLocalToFirestore(state.fb.user.uid);
-      checkNewBadgeToasts(true);
-      renderAll();
+      if (isSignedInUser()) return;
+      enterDemoPreviewMode();
       showToast(t("toastSampleLoaded"));
     }
 
@@ -5248,9 +5427,20 @@
        12. Event Listeners & Bootstrapping
     ===================================================================== */
     function bindEvents() {
+      const demoBannerLoginBtn = document.getElementById("demo-banner-login-btn");
+      if (demoBannerLoginBtn) {
+        demoBannerLoginBtn.addEventListener("click", handleGoogleLoginClick);
+      }
+
       document.getElementById("lang-select").addEventListener("change", (e) => {
         state.lang = e.target.value;
         localStorage.setItem(STORAGE_KEYS.LANG, state.lang);
+        if (state.isDemoMode) {
+          const demo = buildDemoShowcaseData();
+          state.records = demo.records;
+          state.goals = demo.goals;
+          state.profile = demo.profile;
+        }
         renderAll();
       });
 
@@ -5278,6 +5468,7 @@
 
       document.getElementById("weight-form").addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (!requireSignedIn()) return;
         const weightInput = document.getElementById("input-weight");
         const heightInput = document.getElementById("input-height");
         const dtInput = document.getElementById("input-datetime");
@@ -5300,7 +5491,6 @@
           const roundedH = Math.round(h * 10) / 10;
           if (state.profile.heightCm !== roundedH) {
             state.profile.heightCm = roundedH;
-            saveLocalData();
             await cloudSaveProfile();
           }
         }
@@ -5315,6 +5505,7 @@
 
       document.getElementById("inline-height-form").addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (!requireSignedIn()) return;
         const input = document.getElementById("inline-height-input");
         const h = parseFloat(input.value);
         if (!Number.isFinite(h) || h < 80 || h > 250) {
@@ -5323,7 +5514,6 @@
           return;
         }
         state.profile.heightCm = Math.round(h * 10) / 10;
-        saveLocalData();
         await cloudSaveProfile();
         checkNewBadgeToasts(false);
         renderAll();
@@ -5341,6 +5531,7 @@
       });
 
       document.getElementById("edit-height-btn").addEventListener("click", () => {
+        if (!requireSignedIn()) return;
         document.getElementById("modal-height-input").value = state.profile.heightCm || "";
         document.getElementById("modal-bmi-standard").value = state.profile.bmiStandard || "asia";
         openModal("modal-height");
@@ -5348,6 +5539,7 @@
 
       document.getElementById("height-form").addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (!requireSignedIn()) return;
         const h = parseFloat(document.getElementById("modal-height-input").value);
         if (!Number.isFinite(h) || h < 80 || h > 250) {
           showToast(t("invalidHeight"));
@@ -5355,7 +5547,6 @@
         }
         state.profile.heightCm = Math.round(h * 10) / 10;
         state.profile.bmiStandard = document.getElementById("modal-bmi-standard").value;
-        saveLocalData();
         await cloudSaveProfile();
         closeModal("modal-height");
         checkNewBadgeToasts(false);
@@ -5364,13 +5555,14 @@
       });
 
       document.getElementById("edit-initial-btn").addEventListener("click", () => {
+        if (!requireSignedIn()) return;
         document.getElementById("modal-initial-input").value = state.profile.customInitialWeight || "";
         openModal("modal-initial");
       });
 
       document.getElementById("reset-initial-auto-btn").addEventListener("click", async () => {
+        if (!requireSignedIn()) return;
         state.profile.customInitialWeight = null;
-        saveLocalData();
         await cloudSaveProfile();
         closeModal("modal-initial");
         checkNewBadgeToasts(false);
@@ -5380,6 +5572,7 @@
 
       document.getElementById("initial-form").addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (!requireSignedIn()) return;
         const raw = document.getElementById("modal-initial-input").value.trim();
         if (!raw) {
           state.profile.customInitialWeight = null;
@@ -5391,7 +5584,6 @@
           }
           state.profile.customInitialWeight = Math.round(val * 10) / 10;
         }
-        saveLocalData();
         await cloudSaveProfile();
         closeModal("modal-initial");
         checkNewBadgeToasts(false);
@@ -5400,6 +5592,7 @@
       });
 
       document.getElementById("open-add-goal-btn").addEventListener("click", () => {
+        if (!requireSignedIn()) return;
         document.getElementById("modal-goal-title").textContent = t("goalModalAddTitle");
         document.getElementById("modal-goal-id").value = "";
         document.getElementById("modal-goal-name").value = "";
@@ -5411,6 +5604,7 @@
 
       document.getElementById("goal-form").addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (!requireSignedIn()) return;
         const id = document.getElementById("modal-goal-id").value;
         const name = document.getElementById("modal-goal-name").value.trim();
         const w = parseFloat(document.getElementById("modal-goal-weight").value);
@@ -5426,11 +5620,13 @@
       document.getElementById("goal-list").addEventListener("click", (e) => {
         const selectBtn = e.target.closest("[data-select-goal]");
         if (selectBtn) {
+          if (!requireSignedIn()) return;
           selectActiveGoal(selectBtn.getAttribute("data-select-goal"));
           return;
         }
         const editBtn = e.target.closest("[data-edit-goal]");
         if (editBtn) {
+          if (!requireSignedIn()) return;
           const g = state.goals.find((x) => x.id === editBtn.getAttribute("data-edit-goal"));
           if (!g) return;
           document.getElementById("modal-goal-title").textContent = t("goalModalEditTitle");
@@ -5443,6 +5639,7 @@
         }
         const delBtn = e.target.closest("[data-delete-goal]");
         if (delBtn) {
+          if (!requireSignedIn()) return;
           const g = state.goals.find((x) => x.id === delBtn.getAttribute("data-delete-goal"));
           if (!g) return;
           openConfirm(
@@ -5461,6 +5658,7 @@
       const handleHistoryActionClick = (e) => {
         const editBtn = e.target.closest("[data-edit-entry]");
         if (editBtn) {
+          if (!requireSignedIn()) return;
           const rec = state.records.find((r) => r.id === editBtn.getAttribute("data-edit-entry"));
           if (!rec) return;
           document.getElementById("edit-entry-id").value = rec.id;
@@ -5472,6 +5670,7 @@
         }
         const delBtn = e.target.closest("[data-delete-entry]");
         if (delBtn) {
+          if (!requireSignedIn()) return;
           const rec = state.records.find((r) => r.id === delBtn.getAttribute("data-delete-entry"));
           if (!rec) return;
           openConfirm(
@@ -5487,6 +5686,7 @@
 
       document.getElementById("edit-entry-form").addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (!requireSignedIn()) return;
         const id = document.getElementById("edit-entry-id").value;
         const w = parseFloat(document.getElementById("edit-entry-weight").value);
         const dt = parseLocalDatetimeValue(document.getElementById("edit-entry-datetime").value);
@@ -5511,7 +5711,10 @@
       document.getElementById("download-html-btn").addEventListener("click", exportStandaloneHtml);
 
       const fileInput = document.getElementById("import-file-input");
-      document.getElementById("import-data-btn").addEventListener("click", () => fileInput.click());
+      document.getElementById("import-data-btn").addEventListener("click", () => {
+        if (!requireSignedIn()) return;
+        fileInput.click();
+      });
       fileInput.addEventListener("change", async (e) => {
         const file = e.target.files && e.target.files[0];
         if (file) await handleImportFile(file);
@@ -5520,11 +5723,14 @@
 
       document.getElementById("footer-firebase-guide-btn").addEventListener("click", () => openFirebaseModal(false));
       document.getElementById("footer-clear-data-btn").addEventListener("click", () => {
+        if (!requireSignedIn()) return;
         openConfirm(t("confirmClearAllTitle"), t("confirmClearAllMsg"), async () => {
+          if (state.fb.user) {
+            await cloudClearAllUserData(state.fb.user.uid);
+          }
           state.records = [];
           state.goals = [];
           state.profile = { heightCm: null, customInitialWeight: null, bmiStandard: "asia", activeGoalId: null };
-          saveLocalData();
           checkNewBadgeToasts(true);
           renderAll();
           showToast(t("toastCleared"));
@@ -5596,12 +5802,11 @@
     }
 
     async function initApp() {
-      loadLocalData();
+      loadPreferencesOnly();
       applyTheme();
       document.getElementById("input-datetime").value = toLocalDatetimeInputValue(new Date());
       bindEvents();
-      checkNewBadgeToasts(true);
-      renderAll();
+      enterDemoPreviewMode();
       setInterval(updateClock, 1000);
       await initFirebaseIfConfigured();
     }
