@@ -593,6 +593,69 @@
       transition: left 240ms var(--ease-calm);
     }
 
+    .inline-height-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .inline-height-shell {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .inline-height-input {
+      width: 100%;
+      height: 34px;
+      padding: 0 32px 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 160ms var(--ease-calm), background-color 160ms var(--ease-calm);
+    }
+
+    .inline-height-input:focus {
+      border-color: var(--accent-primary);
+      background-color: var(--bg-card);
+    }
+
+    .inline-height-unit {
+      position: absolute;
+      right: 9px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      pointer-events: none;
+      font-family: var(--font-mono);
+    }
+
+    .inline-height-save {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent-primary);
+      background-color: var(--accent-primary);
+      color: #F7F5F0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: opacity 150ms var(--ease-calm), background-color 150ms var(--ease-calm);
+    }
+
+    .inline-height-save:hover {
+      background-color: var(--accent-primary-hover);
+    }
+
     .kpi-gauge-wrap {
       display: flex;
       align-items: center;
@@ -1962,7 +2025,7 @@
         <article class="kpi-card">
           <div class="kpi-top">
             <span class="kpi-label"><span class="kpi-numeral">III.</span> <span data-i18n="kpiBmi">체질량지수 (BMI)</span></span>
-            <button type="button" id="edit-height-btn" class="kpi-action-link" data-i18n="setHeight">신장 설정</button>
+            <button type="button" id="edit-height-btn" class="kpi-action-link" data-i18n="bmiStdBtn">BMI 기준</button>
           </div>
           <div class="kpi-value-row">
             <span id="kpi-bmi-val" class="kpi-value tabular">—</span>
@@ -1973,6 +2036,24 @@
             <div class="bmi-scale-track" id="bmi-scale-track" style="display:none">
               <div class="bmi-scale-marker" id="bmi-scale-marker"></div>
             </div>
+            <form id="inline-height-form" class="inline-height-row" autocomplete="off">
+              <div class="inline-height-shell">
+                <input
+                  type="number"
+                  id="inline-height-input"
+                  class="inline-height-input tabular"
+                  inputmode="decimal"
+                  step="0.1"
+                  min="80"
+                  max="250"
+                  data-i18n-placeholder="heightInlinePlaceholder"
+                  placeholder="키 입력 (예: 172)"
+                  aria-label="Height in cm"
+                />
+                <span class="inline-height-unit">cm</span>
+              </div>
+              <button type="submit" class="inline-height-save" data-i18n="save">저장</button>
+            </form>
           </div>
         </article>
 
@@ -2070,6 +2151,25 @@
                 required
               />
               <span class="weight-unit-suffix">kg</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="input-height" class="field-label" data-i18n="heightEntryLabel">신장 / 키 (cm · BMI 자동계산)</label>
+            <div class="inline-height-shell">
+              <input
+                type="number"
+                id="input-height"
+                class="text-input tabular"
+                style="padding-right:38px"
+                inputmode="decimal"
+                step="0.1"
+                min="80"
+                max="250"
+                data-i18n-placeholder="heightInlinePlaceholder"
+                placeholder="키 입력 (예: 172)"
+              />
+              <span class="inline-height-unit">cm</span>
             </div>
           </div>
 
@@ -2471,6 +2571,10 @@
         kpiGoalProgress: "목표 달성률",
         setHeight: "신장 설정",
         editHeight: "신장 수정",
+        bmiStdBtn: "BMI 기준",
+        heightInlinePlaceholder: "키 입력 (예: 172)",
+        heightEntryLabel: "신장 / 키 (cm · BMI 자동계산)",
+        invalidHeight: "올바른 키(신장)를 입력해 주세요. (80 ~ 250 cm)",
         noRecordsYet: "기록 없음",
         vsInitial: "초기 대비",
         sameAsInitial: "초기 체중과 동일",
@@ -2652,6 +2756,10 @@
         kpiGoalProgress: "Goal Progress",
         setHeight: "Set height",
         editHeight: "Edit height",
+        bmiStdBtn: "BMI Std",
+        heightInlinePlaceholder: "Height (e.g. 172)",
+        heightEntryLabel: "Height (cm · auto BMI)",
+        invalidHeight: "Enter a valid height (80–250 cm).",
         noRecordsYet: "No entries",
         vsInitial: "vs. start",
         sameAsInitial: "Same as start",
@@ -2833,6 +2941,10 @@
         kpiGoalProgress: "目標達成率",
         setHeight: "身長設定",
         editHeight: "身長編集",
+        bmiStdBtn: "BMI基準",
+        heightInlinePlaceholder: "身長を入力 (例: 172)",
+        heightEntryLabel: "身長 (cm · BMI自動計算)",
+        invalidHeight: "正しい身長を入力してください（80〜250 cm）。",
         noRecordsYet: "記録なし",
         vsInitial: "開始比",
         sameAsInitial: "開始時と同じ",
@@ -3014,6 +3126,10 @@
         kpiGoalProgress: "目标达成率",
         setHeight: "设置身高",
         editHeight: "修改身高",
+        bmiStdBtn: "BMI标准",
+        heightInlinePlaceholder: "输入身高 (例: 172)",
+        heightEntryLabel: "身高 (cm · 自动计算BMI)",
+        invalidHeight: "请输入有效的身高（80–250 cm）。",
         noRecordsYet: "暂无记录",
         vsInitial: "较初始",
         sameAsInitial: "与初始体重持平",
@@ -3212,6 +3328,7 @@
       fb: {
         configured: false,
         ready: false,
+        initPromise: null,
         user: null,
         modules: null,
         app: null,
@@ -3714,74 +3831,97 @@
       }
     }
 
-    async function initFirebaseIfConfigured() {
-      const cfg = getEffectiveFirebaseConfig();
-      state.fb.configured = Boolean(cfg);
-      if (!cfg) {
-        state.fb.ready = false;
-        renderAuthArea();
-        renderFooterMode();
-        return false;
+    async function initFirebaseIfConfigured(forceReinit = false) {
+      if (!forceReinit && state.fb.initPromise) {
+        return state.fb.initPromise;
       }
-
-      try {
-        const base = `https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}`;
-        const [appMod, authMod, fsMod] = await Promise.all([
-          import(/* @vite-ignore */ `${base}/firebase-app.js`),
-          import(/* @vite-ignore */ `${base}/firebase-auth.js`),
-          import(/* @vite-ignore */ `${base}/firebase-firestore.js`)
-        ]);
-
-        if (typeof state.fb.unsubAuth === "function") {
-          state.fb.unsubAuth();
-          state.fb.unsubAuth = null;
-        }
-
-        const existingApps = appMod.getApps();
-        for (const existingApp of existingApps) {
-          try { await appMod.deleteApp(existingApp); } catch (_) {}
-        }
-
-        const app = appMod.initializeApp(cfg);
-        const auth = authMod.getAuth(app);
-        const db = cfg.firestoreDatabaseId
-          ? fsMod.getFirestore(app, cfg.firestoreDatabaseId)
-          : fsMod.getFirestore(app);
-
-        state.fb.modules = { appMod, authMod, fsMod };
-        state.fb.app = app;
-        state.fb.auth = auth;
-        state.fb.db = db;
-        state.fb.activeConfig = cfg;
-        state.fb.profileExists = false;
-        state.fb.ready = true;
-
-        testFirestoreConnection();
-
-        state.fb.unsubAuth = authMod.onAuthStateChanged(auth, async (user) => {
-          state.fb.user = user || null;
+      const run = async () => {
+        const cfg = getEffectiveFirebaseConfig();
+        state.fb.configured = Boolean(cfg);
+        if (!cfg) {
+          state.fb.ready = false;
           renderAuthArea();
           renderFooterMode();
-          if (user) {
-            await syncFromFirestore(user.uid);
-          } else {
-            state.fb.profileExists = false;
-            loadLocalData();
-            checkNewBadgeToasts(true);
-            renderAll();
-          }
-        });
+          return false;
+        }
 
-        renderAuthArea();
-        renderFooterMode();
-        return true;
-      } catch (err) {
-        console.warn("Firebase init fallback to localStorage:", err);
-        state.fb.ready = false;
-        renderAuthArea();
-        renderFooterMode();
-        return false;
-      }
+        const tryConnect = async (targetCfg) => {
+          const base = `https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}`;
+          const [appMod, authMod, fsMod] = await Promise.all([
+            import(/* @vite-ignore */ `${base}/firebase-app.js`),
+            import(/* @vite-ignore */ `${base}/firebase-auth.js`),
+            import(/* @vite-ignore */ `${base}/firebase-firestore.js`)
+          ]);
+
+          if (typeof state.fb.unsubAuth === "function") {
+            state.fb.unsubAuth();
+            state.fb.unsubAuth = null;
+          }
+
+          const existingApps = appMod.getApps();
+          for (const existingApp of existingApps) {
+            try { await appMod.deleteApp(existingApp); } catch (_) {}
+          }
+
+          const app = appMod.initializeApp(targetCfg);
+          const auth = authMod.getAuth(app);
+          const db = targetCfg.firestoreDatabaseId
+            ? fsMod.getFirestore(app, targetCfg.firestoreDatabaseId)
+            : fsMod.getFirestore(app);
+
+          state.fb.modules = { appMod, authMod, fsMod };
+          state.fb.app = app;
+          state.fb.auth = auth;
+          state.fb.db = db;
+          state.fb.activeConfig = targetCfg;
+          state.fb.profileExists = false;
+          state.fb.ready = true;
+
+          testFirestoreConnection();
+
+          state.fb.unsubAuth = authMod.onAuthStateChanged(auth, async (user) => {
+            state.fb.user = user || null;
+            renderAuthArea();
+            renderFooterMode();
+            if (user) {
+              await syncFromFirestore(user.uid);
+            } else {
+              state.fb.profileExists = false;
+              loadLocalData();
+              checkNewBadgeToasts(true);
+              renderAll();
+            }
+          });
+
+          renderAuthArea();
+          renderFooterMode();
+          return true;
+        };
+
+        try {
+          return await tryConnect(cfg);
+        } catch (err) {
+          // If a stale custom localStorage config failed, automatically recover with DEFAULT_FIREBASE_CONFIG
+          if (cfg !== DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) {
+            try {
+              localStorage.removeItem(STORAGE_KEYS.FB_CONFIG);
+              return await tryConnect(DEFAULT_FIREBASE_CONFIG);
+            } catch (fallbackErr) {
+              console.warn("Firebase fallback init error:", fallbackErr);
+            }
+          }
+          console.warn("Firebase init fallback to localStorage:", err);
+          state.fb.ready = false;
+          renderAuthArea();
+          renderFooterMode();
+          return false;
+        }
+      };
+
+      state.fb.initPromise = run().finally(() => {
+        state.fb.initPromise = null;
+      });
+      return state.fb.initPromise;
     }
 
     async function syncFromFirestore(uid) {
@@ -4209,8 +4349,17 @@
       const bmiTrackEl = document.getElementById("bmi-scale-track");
       const bmiMarkerEl = document.getElementById("bmi-scale-marker");
       const heightBtn = document.getElementById("edit-height-btn");
+      const inlineHeightInput = document.getElementById("inline-height-input");
+      const entryHeightInput = document.getElementById("input-height");
 
-      heightBtn.textContent = state.profile.heightCm ? t("editHeight") : t("setHeight");
+      heightBtn.textContent = t("bmiStdBtn");
+      const savedHeightStr = state.profile.heightCm ? String(state.profile.heightCm) : "";
+      if (inlineHeightInput && document.activeElement !== inlineHeightInput) {
+        inlineHeightInput.value = savedHeightStr;
+      }
+      if (entryHeightInput && document.activeElement !== entryHeightInput) {
+        entryHeightInput.value = savedHeightStr;
+      }
       const stdShort = state.profile.bmiStandard === "who" ? t("stdWhoShort") : t("stdAsiaShort");
 
       if (latest && state.profile.heightCm) {
@@ -5130,6 +5279,7 @@
       document.getElementById("weight-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         const weightInput = document.getElementById("input-weight");
+        const heightInput = document.getElementById("input-height");
         const dtInput = document.getElementById("input-datetime");
         const memoInput = document.getElementById("input-memo");
 
@@ -5140,12 +5290,44 @@
           return;
         }
 
+        if (heightInput && heightInput.value.trim() !== "") {
+          const h = parseFloat(heightInput.value);
+          if (!Number.isFinite(h) || h < 80 || h > 250) {
+            showToast(t("invalidHeight"));
+            heightInput.focus();
+            return;
+          }
+          const roundedH = Math.round(h * 10) / 10;
+          if (state.profile.heightCm !== roundedH) {
+            state.profile.heightCm = roundedH;
+            saveLocalData();
+            await cloudSaveProfile();
+          }
+        }
+
         const ts = parseLocalDatetimeValue(dtInput.value);
         await addWeightEntry(weight, ts, memoInput.value);
         weightInput.value = "";
         memoInput.value = "";
         dtInput.value = toLocalDatetimeInputValue(new Date());
         renderMemoPresets();
+      });
+
+      document.getElementById("inline-height-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const input = document.getElementById("inline-height-input");
+        const h = parseFloat(input.value);
+        if (!Number.isFinite(h) || h < 80 || h > 250) {
+          showToast(t("invalidHeight"));
+          input.focus();
+          return;
+        }
+        state.profile.heightCm = Math.round(h * 10) / 10;
+        saveLocalData();
+        await cloudSaveProfile();
+        checkNewBadgeToasts(false);
+        renderAll();
+        showToast(t("toastHeightSaved"));
       });
 
       document.getElementById("chart-period-tabs").addEventListener("click", (e) => {
@@ -5167,7 +5349,10 @@
       document.getElementById("height-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         const h = parseFloat(document.getElementById("modal-height-input").value);
-        if (!Number.isFinite(h) || h < 80 || h > 250) return;
+        if (!Number.isFinite(h) || h < 80 || h > 250) {
+          showToast(t("invalidHeight"));
+          return;
+        }
         state.profile.heightCm = Math.round(h * 10) / 10;
         state.profile.bmiStandard = document.getElementById("modal-bmi-standard").value;
         saveLocalData();
@@ -5333,7 +5518,7 @@
         fileInput.value = "";
       });
 
-      document.getElementById("footer-firebase-guide-btn").addEventListener("click", openFirebaseModal);
+      document.getElementById("footer-firebase-guide-btn").addEventListener("click", () => openFirebaseModal(false));
       document.getElementById("footer-clear-data-btn").addEventListener("click", () => {
         openConfirm(t("confirmClearAllTitle"), t("confirmClearAllMsg"), async () => {
           state.records = [];
@@ -5366,7 +5551,7 @@
           return;
         }
         localStorage.setItem(STORAGE_KEYS.FB_CONFIG, JSON.stringify(parsed));
-        const ok = await initFirebaseIfConfigured();
+        const ok = await initFirebaseIfConfigured(true);
         if (ok) {
           closeModal("modal-firebase");
           showToast(t("toastFirebaseConnected"));
@@ -5381,7 +5566,7 @@
           try { await state.fb.modules.authMod.signOut(state.fb.auth); } catch (_) {}
         }
         state.fb.user = null;
-        await initFirebaseIfConfigured();
+        await initFirebaseIfConfigured(true);
         closeModal("modal-firebase");
         showToast(t("toastFirebaseDisconnected"));
       });
