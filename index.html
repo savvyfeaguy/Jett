@@ -1,0 +1,5154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DAVID — 체중 및 목표 조각 기록</title>
+  <meta name="description" content="미켈란젤로의 다비드와 카라라 대리석의 고전적 비례미를 담은 미니멀 체중·목표·BMI·메달리온 기록 웹 애플리케이션" />
+  <meta property="og:title" content="DAVID — 체중 및 목표 조각 기록" />
+  <meta property="og:description" content="미켈란젤로의 다비드와 카라라 대리석의 고전적 비례미를 담은 미니멀 체중·목표·BMI·메달리온 기록 웹 애플리케이션" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#F4F2EE" id="meta-theme-color" />
+
+  <!-- Fonts: Cinzel + Cormorant Garamond + Pretendard + Noto Sans KR/JP/SC + IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* =====================================================================
+       DAVID (Michelangelo's David · Galleria dell'Accademia) Design System
+       Light Mode (Carrara Marble & Pietra Serena)
+       Dark Mode  (Nocturnal Chiaroscuro Obsidian & Burnished Bronze)
+    ===================================================================== */
+    :root {
+      --bg-main: #F4F2EE;
+      --bg-surface: #FAF8F4;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EAE6DE;
+      --bg-hover: #E1DCD2;
+
+      --border-hairline: #DFDAD0;
+      --border-strong: #C6BEB0;
+
+      --text-primary: #1B1C1E;
+      --text-secondary: #625F59;
+      --text-muted: #8E8980;
+
+      /* Florentine Pietra Serena Slate-Lapis & Patinated Bronze */
+      --accent-primary: #2C3E50;
+      --accent-primary-hover: #21303F;
+      --accent-primary-soft: rgba(44, 62, 80, 0.08);
+      --accent-primary-border: rgba(44, 62, 80, 0.28);
+
+      --accent-bronze: #9C7A4C;
+      --accent-bronze-soft: rgba(156, 122, 76, 0.11);
+      --accent-bronze-border: rgba(156, 122, 76, 0.36);
+
+      /* Classical Mineral Status Pigments */
+      --status-under: #4E6A7D;
+      --status-under-bg: rgba(78, 106, 125, 0.11);
+      --status-normal: #3F5E4D;
+      --status-normal-bg: rgba(63, 94, 77, 0.11);
+      --status-over: #9C7A4C;
+      --status-over-bg: rgba(156, 122, 76, 0.14);
+      --status-obese: #8F4136;
+      --status-obese-bg: rgba(143, 65, 54, 0.12);
+
+      --marble-sheen: radial-gradient(ellipse 80% 50% at 15% 0%, rgba(255, 255, 255, 0.85), transparent 65%),
+                      radial-gradient(ellipse 60% 40% at 88% 10%, rgba(218, 212, 202, 0.32), transparent 60%);
+      --shadow-plinth: 0 6px 24px rgba(27, 28, 30, 0.045);
+      --shadow-modal: 0 28px 68px rgba(20, 21, 24, 0.22);
+      --backdrop-overlay: rgba(18, 19, 22, 0.52);
+
+      /* Chiseled Architectural Radii (Classical Stone Plinth Geometry) */
+      --radius-xl: 6px;
+      --radius-lg: 4px;
+      --radius-md: 4px;
+      --radius-sm: 2px;
+
+      --font-sans: "Pretendard Variable", "Pretendard", "Noto Sans KR", "Noto Sans JP", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: "Cinzel", "Cormorant Garamond", Georgia, serif;
+      --font-editorial: "Cormorant Garamond", "Noto Sans KR", Georgia, serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --ease-calm: cubic-bezier(0.16, 1, 0.3, 1);
+      --tracking-body: -0.004em;
+    }
+
+    html.dark {
+      --bg-main: #121315;
+      --bg-surface: #191B1E;
+      --bg-card: #1E2024;
+      --bg-subtle: #26292F;
+      --bg-hover: #2E3239;
+
+      --border-hairline: #2E3138;
+      --border-strong: #434752;
+
+      --text-primary: #EFECE5;
+      --text-secondary: #9C9991;
+      --text-muted: #706D67;
+
+      --accent-primary: #82A4C2;
+      --accent-primary-hover: #96B5D0;
+      --accent-primary-soft: rgba(130, 164, 194, 0.13);
+      --accent-primary-border: rgba(130, 164, 194, 0.35);
+
+      --accent-bronze: #C9A875;
+      --accent-bronze-soft: rgba(201, 168, 117, 0.13);
+      --accent-bronze-border: rgba(201, 168, 117, 0.36);
+
+      --status-under: #84A3BA;
+      --status-under-bg: rgba(132, 163, 186, 0.15);
+      --status-normal: #7EA38D;
+      --status-normal-bg: rgba(126, 163, 141, 0.15);
+      --status-over: #C9A875;
+      --status-over-bg: rgba(201, 168, 117, 0.16);
+      --status-obese: #C97C70;
+      --status-obese-bg: rgba(201, 124, 112, 0.16);
+
+      --marble-sheen: radial-gradient(ellipse 75% 45% at 18% 0%, rgba(130, 164, 194, 0.06), transparent 65%),
+                      radial-gradient(ellipse 60% 45% at 88% 8%, rgba(201, 168, 117, 0.05), transparent 60%);
+      --shadow-plinth: 0 8px 28px rgba(0, 0, 0, 0.32);
+      --shadow-modal: 0 28px 72px rgba(0, 0, 0, 0.64);
+      --backdrop-overlay: rgba(6, 7, 9, 0.78);
+      --tracking-body: 0.01em;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background-color: var(--bg-main);
+      background-image: var(--marble-sheen);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      letter-spacing: var(--tracking-body);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 220ms var(--ease-calm), color 220ms var(--ease-calm);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    /* =====================================================================
+       Gallery Top Bar (Architectural Single Row)
+    ===================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: color-mix(in srgb, var(--bg-main) 90%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-hairline);
+      transition: background-color 220ms var(--ease-calm), border-color 220ms var(--ease-calm);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-crest {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      color: var(--accent-bronze);
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.18rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      line-height: 1;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .lang-select {
+      height: 40px;
+      padding: 0 28px 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 0.83rem;
+      font-weight: 500;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23625F59' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 9px center;
+      cursor: pointer;
+      transition: border-color 160ms var(--ease-calm), background-color 160ms var(--ease-calm);
+    }
+
+    .lang-select:hover {
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      transition: background-color 160ms var(--ease-calm), border-color 160ms var(--ease-calm), transform 140ms var(--ease-calm);
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .auth-btn {
+      height: 40px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 0.83rem;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 160ms var(--ease-calm), border-color 160ms var(--ease-calm), transform 140ms var(--ease-calm);
+    }
+
+    .auth-btn:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .auth-btn:active {
+      transform: scale(0.98);
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-card);
+    }
+
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      background-color: var(--accent-primary-soft);
+      color: var(--accent-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .user-name {
+      font-size: 0.82rem;
+      font-weight: 500;
+      max-width: 112px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-primary);
+    }
+
+    .signout-btn {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background-color 150ms var(--ease-calm), color 150ms var(--ease-calm);
+    }
+
+    .signout-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    /* =====================================================================
+       Main Architectural Canvas
+    ===================================================================== */
+    .main-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 28px 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    /* =====================================================================
+       Gallery Hero Plinth (David Composition + Integrated 4-Pillar KPI Strip)
+    ===================================================================== */
+    .gallery-plinth {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-plinth);
+      overflow: hidden;
+    }
+
+    .hero-frieze {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
+      align-items: stretch;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .hero-inscription {
+      padding: 32px 34px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .hero-meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 18px;
+      font-size: 0.79rem;
+      color: var(--text-secondary);
+    }
+
+    .roman-kicker {
+      font-family: var(--font-display);
+      letter-spacing: 0.16em;
+      color: var(--accent-bronze);
+      font-weight: 600;
+    }
+
+    .live-clock {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .clock-heading {
+      margin: 0;
+      font-family: var(--font-editorial);
+      font-size: clamp(1.65rem, 2.7vw, 2.35rem);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.24;
+      color: var(--text-primary);
+      text-wrap: balance;
+    }
+
+    .david-quote {
+      margin: 0;
+      font-family: var(--font-editorial);
+      font-style: italic;
+      font-size: 0.98rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      max-width: 58ch;
+    }
+
+    .hero-sculpture-frame {
+      position: relative;
+      background-color: var(--bg-surface);
+      border-left: 1px solid var(--border-hairline);
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .david-engraving {
+      width: 100%;
+      max-width: 230px;
+      height: auto;
+      display: block;
+      color: var(--text-primary);
+    }
+
+    .sculpture-caption {
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Integrated 4-Column Architectural KPI Strip (Museum Accession Plinth) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background-color: var(--border-hairline);
+      gap: 1px;
+    }
+
+    .kpi-card {
+      background-color: var(--bg-card);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 148px;
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kpi-numeral {
+      font-family: var(--font-display);
+      font-size: 0.74rem;
+      color: var(--accent-bronze);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+
+    .kpi-action-link {
+      border: none;
+      background: transparent;
+      color: var(--accent-primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 6px;
+      margin: -4px -6px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+      transition: background-color 150ms var(--ease-calm);
+    }
+
+    .kpi-action-link:hover {
+      background-color: var(--accent-primary-soft);
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-value {
+      font-family: var(--font-editorial);
+      font-size: clamp(1.75rem, 2.5vw, 2.3rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      color: var(--text-primary);
+    }
+
+    .kpi-unit {
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .kpi-foot {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      line-height: 1.4;
+    }
+
+    .delta-good { color: var(--status-normal); font-weight: 600; }
+    .delta-up { color: var(--accent-bronze); font-weight: 600; }
+    .delta-neutral { color: var(--text-secondary); font-weight: 500; }
+
+    .bmi-status-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }
+    .bmi-under { color: var(--status-under); background-color: var(--status-under-bg); }
+    .bmi-normal { color: var(--status-normal); background-color: var(--status-normal-bg); }
+    .bmi-over { color: var(--status-over); background-color: var(--status-over-bg); }
+    .bmi-obese { color: var(--status-obese); background-color: var(--status-obese-bg); }
+
+    .bmi-scale-track {
+      position: relative;
+      height: 4px;
+      border-radius: 2px;
+      background: linear-gradient(90deg,
+        var(--status-under) 0%, var(--status-under) 24%,
+        var(--status-normal) 24%, var(--status-normal) 54%,
+        var(--status-over) 54%, var(--status-over) 74%,
+        var(--status-obese) 74%, var(--status-obese) 100%);
+      opacity: 0.76;
+      margin-top: 2px;
+    }
+
+    .bmi-scale-marker {
+      position: absolute;
+      top: 50%;
+      width: 9px;
+      height: 9px;
+      border-radius: 1px;
+      background-color: var(--bg-card);
+      border: 2px solid var(--text-primary);
+      transform: translate(-50%, -50%) rotate(45deg);
+      transition: left 240ms var(--ease-calm);
+    }
+
+    .kpi-gauge-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mini-ring {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       Architectural Panel / Card Primitive
+    ===================================================================== */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-plinth);
+      padding: 26px 28px;
+      transition: background-color 220ms var(--ease-calm), border-color 220ms var(--ease-calm);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .section-index {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      color: var(--accent-bronze);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--font-editorial);
+      font-size: 1.32rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .section-subtitle {
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    /* =====================================================================
+       Section I: Asymmetric Studio Split (Chart Left Dominant + Entry Right)
+       On Mobile: Entry appears FIRST via flex/grid order for 1-hand logging
+    ===================================================================== */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7.6fr) minmax(320px, 4.4fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .entry-panel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .weight-input-shell {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .weight-input {
+      width: 100%;
+      height: 56px;
+      padding: 0 54px 0 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-editorial);
+      font-size: 1.7rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      transition: border-color 160ms var(--ease-calm), background-color 160ms var(--ease-calm);
+    }
+
+    .weight-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .weight-input:focus {
+      border-color: var(--accent-primary);
+      background-color: var(--bg-card);
+    }
+
+    .weight-unit-suffix {
+      position: absolute;
+      right: 16px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      transition: border-color 160ms var(--ease-calm), background-color 160ms var(--ease-calm);
+    }
+
+    .text-input:focus {
+      border-color: var(--accent-primary);
+      background-color: var(--bg-card);
+    }
+
+    .memo-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.79rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: all 150ms var(--ease-calm);
+    }
+
+    .preset-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .preset-btn.active {
+      border-color: var(--accent-primary-border);
+      background-color: var(--accent-primary-soft);
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      height: 48px;
+      padding: 0 22px;
+      border-radius: var(--radius-md);
+      border: none;
+      background-color: var(--accent-primary);
+      color: #FFFFFF;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease-calm), transform 140ms var(--ease-calm);
+    }
+
+    html.dark .btn-primary {
+      color: #111316;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-primary-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.985);
+    }
+
+    .btn-secondary {
+      height: 40px;
+      padding: 0 15px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 0.83rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color 150ms var(--ease-calm), border-color 150ms var(--ease-calm);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn-danger-ghost {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background-color: transparent;
+      color: var(--status-obese);
+      font-size: 0.81rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background-color 150ms var(--ease-calm);
+    }
+
+    .btn-danger-ghost:hover {
+      background-color: var(--status-obese-bg);
+    }
+
+    .btn-subtle-ghost {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background-color: transparent;
+      color: var(--text-secondary);
+      font-size: 0.81rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background-color 150ms var(--ease-calm), color 150ms var(--ease-calm);
+    }
+
+    .btn-subtle-ghost:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    /* =====================================================================
+       Chart Card
+    ===================================================================== */
+    .chart-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .segmented-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .seg-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background-color: transparent;
+      color: var(--text-secondary);
+      font-size: 0.79rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease-calm), color 160ms var(--ease-calm);
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .chart-legend-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .legend-line {
+      width: 18px;
+      height: 2px;
+    }
+
+    .legend-line.solid-primary {
+      background-color: var(--accent-primary);
+    }
+
+    .legend-line.dashed-bronze {
+      border-top: 2px dashed var(--accent-bronze);
+    }
+
+    .legend-line.dashed-primary {
+      border-top: 2px dashed var(--accent-primary);
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 320px;
+      width: 100%;
+    }
+
+    .chart-empty {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 10px;
+      color: var(--text-secondary);
+    }
+
+    /* =====================================================================
+       Section II: Sculpting Journey & Milestones
+    ===================================================================== */
+    .goal-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 5.5fr) minmax(0, 6.5fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .journey-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .journey-nodes {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding: 18px 0;
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .journey-node {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .journey-node.center {
+      text-align: center;
+      border-left: 1px solid var(--border-hairline);
+      border-right: 1px solid var(--border-hairline);
+      padding: 0 8px;
+    }
+
+    .journey-node.right {
+      text-align: right;
+    }
+
+    .journey-node-label {
+      font-size: 0.77rem;
+      color: var(--text-secondary);
+    }
+
+    .journey-node-val {
+      font-family: var(--font-editorial);
+      font-size: 1.42rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .journey-node-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .progress-track-lg {
+      width: 100%;
+      height: 8px;
+      border-radius: 2px;
+      background-color: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill-lg {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-bronze), var(--accent-primary));
+      transition: width 360ms var(--ease-calm);
+    }
+
+    .journey-summary-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+
+    .baseline-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .goal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .goal-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      transition: border-color 160ms var(--ease-calm), background-color 160ms var(--ease-calm);
+    }
+
+    .goal-item.active {
+      border-color: var(--accent-primary-border);
+      background-color: var(--accent-primary-soft);
+    }
+
+    .goal-select-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      text-align: left;
+    }
+
+    .goal-radio {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .goal-item.active .goal-radio {
+      border-color: var(--accent-primary);
+    }
+
+    .goal-item.active .goal-radio::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--accent-primary);
+    }
+
+    .goal-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .goal-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .goal-details {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .goal-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       Section III: Renaissance Sculptor Medallions (8 Classical Reliefs)
+    ===================================================================== */
+    .badge-progress-summary {
+      font-family: var(--font-display);
+      font-size: 0.86rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--accent-bronze);
+    }
+
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .badge-card {
+      position: relative;
+      padding: 22px 18px 18px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      transition: transform 180ms var(--ease-calm), border-color 180ms var(--ease-calm), background-color 180ms var(--ease-calm);
+    }
+
+    .badge-card.unlocked {
+      background-color: var(--bg-card);
+      border-color: var(--accent-bronze-border);
+      box-shadow: 0 6px 20px rgba(44, 62, 80, 0.06);
+    }
+
+    .badge-card.unlocked:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-primary-border);
+    }
+
+    .badge-card.locked {
+      opacity: 0.6;
+    }
+
+    .badge-roman-idx {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      font-family: var(--font-display);
+      font-size: 0.66rem;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+
+    .badge-card.unlocked .badge-roman-idx {
+      color: var(--accent-bronze);
+    }
+
+    .badge-emblem {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border-hairline);
+      box-shadow: inset 0 0 0 3px var(--bg-surface);
+    }
+
+    .badge-card.unlocked .badge-emblem {
+      background: radial-gradient(circle at 32% 28%, var(--bg-card), var(--accent-primary-soft));
+      color: var(--accent-primary);
+      border-color: var(--accent-primary-border);
+      box-shadow: inset 0 0 0 3px var(--bg-card);
+    }
+
+    .badge-card.unlocked.tier-bronze .badge-emblem {
+      background: radial-gradient(circle at 32% 28%, var(--bg-card), var(--accent-bronze-soft));
+      color: var(--accent-bronze);
+      border-color: var(--accent-bronze-border);
+      box-shadow: inset 0 0 0 3px var(--bg-card);
+    }
+
+    .badge-name {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .badge-desc {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .badge-state-text {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: auto;
+      padding-top: 2px;
+    }
+
+    .badge-card.unlocked .badge-state-text {
+      color: var(--accent-primary);
+    }
+
+    .badge-card.unlocked.tier-bronze .badge-state-text {
+      color: var(--accent-bronze);
+    }
+
+    /* =====================================================================
+       Section IV: Archival Ledger & Data Export
+    ===================================================================== */
+    .history-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 220px;
+      max-width: 300px;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 40px;
+      padding: 0 14px 0 36px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      font-size: 0.85rem;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .backup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .history-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .history-table th {
+      padding: 11px 14px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    .history-table td {
+      padding: 13px 14px;
+      font-size: 0.9rem;
+      border-bottom: 1px solid var(--border-hairline);
+      vertical-align: middle;
+    }
+
+    .history-table tbody tr {
+      transition: background-color 140ms var(--ease-calm);
+    }
+
+    .history-table tbody tr:hover {
+      background-color: var(--bg-surface);
+    }
+
+    .history-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num-col {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .memo-cell {
+      color: var(--text-secondary);
+      max-width: 280px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Mobile Stacked Ledger */
+    .history-mobile-list {
+      display: none;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .mobile-entry {
+      padding: 16px 2px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mobile-entry:last-child {
+      border-bottom: none;
+    }
+
+    .mobile-entry-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mobile-entry-weight {
+      font-family: var(--font-editorial);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .mobile-entry-meta {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mobile-entry-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 0.92rem;
+      max-width: 390px;
+    }
+
+    .empty-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    /* =====================================================================
+       Quiet Architectural Footer
+    ===================================================================== */
+    .app-footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 28px 42px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 20px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-link-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      padding: 4px 0;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: var(--border-strong);
+    }
+
+    .footer-link-btn:hover {
+      color: var(--text-primary);
+    }
+
+    /* =====================================================================
+       Modals & Toasts
+    ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background-color: var(--backdrop-overlay);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 460px;
+      max-height: min(88vh, 720px);
+      overflow-y: auto;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-modal);
+      padding: 26px;
+      animation: modalIn 180ms var(--ease-calm);
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: var(--font-editorial);
+      font-size: 1.24rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 22px;
+    }
+
+    .code-snippet {
+      width: 100%;
+      min-height: 120px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--text-primary);
+      resize: vertical;
+    }
+
+    .guide-steps {
+      margin: 0 0 14px;
+      padding-left: 18px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .toast-region {
+      position: fixed;
+      right: 20px;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(360px, calc(100vw - 32px));
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-modal);
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastIn 200ms var(--ease-calm);
+    }
+
+    .toast.badge-toast {
+      border-color: var(--accent-bronze);
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =====================================================================
+       Responsive Breakpoints (Tablet & Mobile Phone First-Class Support)
+    ===================================================================== */
+    @media (max-width: 1024px) {
+      .hero-frieze {
+        grid-template-columns: 1fr;
+      }
+      .hero-sculpture-frame {
+        border-left: none;
+        border-top: 1px solid var(--border-hairline);
+        padding: 16px 24px;
+        flex-direction: row;
+        justify-content: space-between;
+      }
+      .david-engraving {
+        max-width: 112px;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      /* On mobile/tablet, place Quick Weight Entry above the Chart for fast logging */
+      .entry-panel {
+        order: -1;
+      }
+      .goal-layout {
+        grid-template-columns: 1fr;
+      }
+      .badges-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
+        padding: 10px 14px;
+        gap: 8px;
+      }
+      .brand-title {
+        font-size: 1rem;
+        letter-spacing: 0.1em;
+      }
+      .brand-crest {
+        width: 26px;
+        height: 26px;
+      }
+      .header-actions {
+        gap: 6px;
+      }
+      .lang-select {
+        height: 40px;
+        padding: 0 24px 0 9px;
+        font-size: 0.78rem;
+      }
+      .auth-btn {
+        height: 40px;
+        padding: 0 10px;
+        font-size: 0.78rem;
+      }
+      .auth-btn-label-full {
+        display: none;
+      }
+      .auth-btn-label-short {
+        display: inline;
+      }
+      .user-name {
+        display: none;
+      }
+
+      .main-container {
+        padding: 16px 14px 48px;
+        gap: 18px;
+      }
+
+      .hero-inscription {
+        padding: 20px 18px 18px;
+        gap: 12px;
+      }
+      .clock-heading {
+        font-size: 1.48rem;
+      }
+      .david-quote {
+        font-size: 0.88rem;
+      }
+      .live-clock {
+        font-size: 0.8rem;
+      }
+      .hero-sculpture-frame {
+        padding: 12px 18px;
+      }
+      .david-engraving {
+        max-width: 82px;
+      }
+
+      .kpi-card {
+        padding: 15px 14px;
+        min-height: 126px;
+        gap: 8px;
+      }
+      .kpi-label {
+        font-size: 0.75rem;
+      }
+      .kpi-value {
+        font-size: 1.5rem;
+      }
+      .kpi-foot {
+        font-size: 0.73rem;
+      }
+      .mini-ring {
+        width: 42px;
+        height: 42px;
+      }
+
+      .card {
+        padding: 18px 16px;
+      }
+      .section-title {
+        font-size: 1.16rem;
+      }
+
+      .weight-input {
+        height: 52px;
+        font-size: 1.48rem;
+      }
+      .text-input, .btn-primary {
+        min-height: 46px;
+      }
+      .preset-btn {
+        height: 36px;
+      }
+
+      .chart-canvas-wrap {
+        min-height: 250px;
+      }
+      .segmented-control {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .seg-btn {
+        flex: 1;
+        padding: 0 6px;
+        font-size: 0.78rem;
+      }
+
+      .journey-nodes {
+        gap: 6px;
+      }
+      .journey-node-val {
+        font-size: 1.15rem;
+      }
+
+      .badges-grid {
+        gap: 10px;
+      }
+      .badge-card {
+        padding: 18px 12px 14px;
+      }
+      .badge-emblem {
+        width: 46px;
+        height: 46px;
+      }
+      .badge-name {
+        font-size: 0.84rem;
+      }
+      .badge-desc {
+        font-size: 0.73rem;
+      }
+
+      .history-table-wrap {
+        display: none;
+      }
+      .history-mobile-list {
+        display: flex;
+      }
+      .search-box {
+        max-width: 100%;
+        flex-basis: 100%;
+      }
+      .backup-actions {
+        width: 100%;
+      }
+      .backup-actions .btn-secondary {
+        flex: 1 1 calc(50% - 4px);
+        font-size: 0.8rem;
+        padding: 0 10px;
+      }
+
+      .app-footer {
+        padding: 14px 14px 36px;
+      }
+      .toast-region {
+        left: 14px;
+        right: 14px;
+        max-width: none;
+      }
+    }
+
+    @media (min-width: 641px) {
+      .auth-btn-label-short {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <!-- ===================================================================
+       Gallery Navigation Bar
+  =================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="#top" class="brand-link" aria-label="DAVID">
+        <!-- Classical David Marble Bust Crest SVG -->
+        <svg class="brand-crest" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="4" y="4" width="28" height="28" rx="2" stroke="currentColor" stroke-width="1.2" opacity="0.45"/>
+          <path d="M13.5 29.5H22.5M15 26.5H21M16.2 26.5V23.2C14.2 22.3 13 20.1 13 17.5C13 13.7 15.1 11.2 18.2 11.2C20.9 11.2 22.8 13.1 23 15.8L24.2 18.3L22.6 19.2C22.4 20.9 21.5 22.3 20 23.1V26.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M14.2 13.5C15.2 11.9 17.1 10.6 19.6 11.2C21 11.5 22 12.6 22.2 13.9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-title" data-i18n="brandName">DAVID</span>
+      </a>
+
+      <div class="header-actions">
+        <label for="lang-select" class="sr-only" data-i18n="languageLabel">언어 선택</label>
+        <select id="lang-select" class="lang-select" aria-label="Language">
+          <option value="ko">한국어</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+          <option value="zh">中文</option>
+        </select>
+
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle theme">
+          <svg id="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+
+        <div id="auth-area">
+          <button type="button" id="google-login-btn" class="auth-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.09A12 12 0 0 0 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.29a7.21 7.21 0 0 1 0-4.58V6.62H1.29a12 12 0 0 0 0 10.76l3.99-3.09z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.62l3.99 3.09c.95-2.85 3.6-4.96 6.72-4.96z"/>
+            </svg>
+            <span class="auth-btn-label-full" data-i18n="googleSignIn">Google 계정으로 로그인</span>
+            <span class="auth-btn-label-short" data-i18n="signInShort">로그인</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================
+       Main Content
+  =================================================================== -->
+  <main id="top" class="main-container">
+    <!-- Gallery Hero Plinth + Integrated 4-Pillar Measurement Strip -->
+    <section class="gallery-plinth" aria-label="Studio summary and key metrics">
+      <div class="hero-frieze">
+        <div class="hero-inscription">
+          <div class="hero-meta-line">
+            <span class="roman-kicker" data-i18n="studioKicker">FIRENZE · PROPORTIO CORPORIS</span>
+            <div id="live-clock" class="live-clock tabular" aria-live="off"></div>
+          </div>
+          <div>
+            <h1 class="clock-heading" data-i18n="dashboardHeading">대리석 속에서 본연의 균형을 조각하다</h1>
+          </div>
+          <p class="david-quote" data-i18n="davidQuote">“나는 대리석 안의 천사를 보았고, 그를 자유롭게 할 때까지 조각했다.” — 미켈란젤로</p>
+        </div>
+
+        <!-- Custom Michelangelo's David Profile & Vitruvian Proportion Engraving SVG -->
+        <div class="hero-sculpture-frame" aria-hidden="true">
+          <svg class="david-engraving" viewBox="0 0 220 150" fill="none">
+            <!-- Architectural Vitruvian Proportion Guides -->
+            <circle cx="110" cy="72" r="56" stroke="var(--accent-bronze)" stroke-width="0.7" stroke-dasharray="2 3" opacity="0.5"/>
+            <line x1="22" y1="72" x2="198" y2="72" stroke="var(--border-strong)" stroke-width="0.6" opacity="0.65"/>
+            <line x1="110" y1="10" x2="110" y2="136" stroke="var(--border-strong)" stroke-width="0.6" opacity="0.65"/>
+            <rect x="54" y="16" width="112" height="112" stroke="var(--accent-bronze)" stroke-width="0.55" opacity="0.35"/>
+
+            <!-- Sculpted Classical Profile of David on Pedestal -->
+            <path d="M72 132H148" stroke="currentColor" stroke-width="1.3" opacity="0.6"/>
+            <path d="M82 126H138" stroke="currentColor" stroke-width="1" opacity="0.4"/>
+            <path d="M88 126C91 116 95 108 97 96C90 91 84 82 83 70C81 56 88 41 101 34C108 30 118 30 126 35C133 40 137 48 136 56L143 69C144 71 142.5 73 140 73.5L136.5 74.2C136.2 78.2 135.2 81.5 133.2 84L135.2 86.2C134.5 88.2 132.4 89.2 130.6 89.6C130.1 93.8 127.6 97.4 123 99.6C121.8 108.4 124.8 117.2 131 126" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Sculpted Hair Locks (David's Iconic Florentine Curls) -->
+            <path d="M98 36C93 38 89 44 90 50C92 47 96 46 100 47C97 42 101 37 107 36C114 35 121 38 124 44C120 42 115 43 113 46C118 45 124 47 127 52" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+            <path d="M86 58C89 55 94 55 97 58C94 61 90 65 92 71C95 67 100 66 103 69C100 74 99 80 102 84" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" opacity="0.72"/>
+            <!-- Classical Brow, Eye & Chin Relief -->
+            <path d="M126 57.5H133.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            <path d="M127.5 61.5C129 60.6 131.2 60.6 132.5 61.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+            <path d="M111 96C114.5 98.4 119 99.4 123 99.6" stroke="var(--accent-bronze)" stroke-width="1.1" stroke-linecap="round"/>
+            <!-- Subtle Collarbone / Contrapposto Line -->
+            <path d="M94 116C104 112 115 112 126 116" stroke="var(--accent-primary)" stroke-width="1.1" stroke-linecap="round" opacity="0.75"/>
+          </svg>
+          <span class="sculpture-caption">DAVID · 1501–1504</span>
+        </div>
+      </div>
+
+      <!-- 4-Pillar Core KPI Dashboard Strip -->
+      <div class="kpi-grid">
+        <!-- KPI I: Current Weight & Initial Change -->
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label"><span class="kpi-numeral">I.</span> <span data-i18n="kpiCurrentWeight">현재 체중</span></span>
+            <span id="kpi-current-date" class="kpi-label tabular"></span>
+          </div>
+          <div class="kpi-value-row">
+            <span id="kpi-current-val" class="kpi-value tabular">—</span>
+            <span class="kpi-unit">kg</span>
+          </div>
+          <div id="kpi-current-delta" class="kpi-foot tabular"></div>
+        </article>
+
+        <!-- KPI II: 7-Day Rolling Average -->
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label"><span class="kpi-numeral">II.</span> <span data-i18n="kpiWeeklyAvg">주간 평균 (7일)</span></span>
+            <span id="kpi-weekly-count" class="kpi-label tabular"></span>
+          </div>
+          <div class="kpi-value-row">
+            <span id="kpi-weekly-val" class="kpi-value tabular">—</span>
+            <span class="kpi-unit">kg</span>
+          </div>
+          <div id="kpi-weekly-delta" class="kpi-foot tabular"></div>
+        </article>
+
+        <!-- KPI III: BMI Automatic Calculation -->
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label"><span class="kpi-numeral">III.</span> <span data-i18n="kpiBmi">체질량지수 (BMI)</span></span>
+            <button type="button" id="edit-height-btn" class="kpi-action-link" data-i18n="setHeight">신장 설정</button>
+          </div>
+          <div class="kpi-value-row">
+            <span id="kpi-bmi-val" class="kpi-value tabular">—</span>
+            <span id="kpi-bmi-badge" class="bmi-status-label" style="display:none"></span>
+          </div>
+          <div>
+            <div id="kpi-bmi-sub" class="kpi-foot tabular" style="margin-bottom:6px"></div>
+            <div class="bmi-scale-track" id="bmi-scale-track" style="display:none">
+              <div class="bmi-scale-marker" id="bmi-scale-marker"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- KPI IV: Goal Achievement Gauge -->
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label"><span class="kpi-numeral">IV.</span> <span data-i18n="kpiGoalProgress">목표 달성률</span></span>
+            <span id="kpi-goal-dday" class="kpi-label tabular"></span>
+          </div>
+          <div class="kpi-gauge-wrap">
+            <div class="kpi-value-row">
+              <span id="kpi-goal-pct" class="kpi-value tabular">—</span>
+              <span class="kpi-unit">%</span>
+            </div>
+            <svg class="mini-ring" viewBox="0 0 56 56" aria-hidden="true">
+              <circle cx="28" cy="28" r="22" fill="none" stroke="var(--bg-subtle)" stroke-width="4.5"></circle>
+              <circle id="kpi-ring-arc" cx="28" cy="28" r="22" fill="none" stroke="var(--accent-bronze)" stroke-width="4.5" stroke-linecap="butt"
+                stroke-dasharray="138.23" stroke-dashoffset="138.23" transform="rotate(-90 28 28)" style="transition: stroke-dashoffset 400ms var(--ease-calm);"></circle>
+            </svg>
+          </div>
+          <div id="kpi-goal-sub" class="kpi-foot tabular"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section I: Interactive Proportion Curve (Left Dominant) + Quick Sculpting Entry (Right / First on Phone) -->
+    <section class="workspace-grid">
+      <!-- Interactive Weight Trend Chart Card -->
+      <article class="card chart-card">
+        <div class="section-head">
+          <div>
+            <span class="section-index">SECTION I · PROPORTION CURVE</span>
+            <h2 class="section-title" data-i18n="chartTitle">체중 변화 추이</h2>
+            <p class="section-subtitle" id="chart-range-subtitle"></p>
+          </div>
+
+          <div class="segmented-control" role="tablist" aria-label="Chart timeframe" id="chart-period-tabs">
+            <button type="button" class="seg-btn" data-period="7d" role="tab" data-i18n="period7d">1주일</button>
+            <button type="button" class="seg-btn active" data-period="30d" role="tab" data-i18n="period30d">1개월</button>
+            <button type="button" class="seg-btn" data-period="90d" role="tab" data-i18n="period90d">3개월</button>
+            <button type="button" class="seg-btn" data-period="all" role="tab" data-i18n="periodAll">전체</button>
+          </div>
+        </div>
+
+        <div class="chart-legend-strip">
+          <span class="legend-item">
+            <span class="legend-line solid-primary"></span>
+            <span data-i18n="legendWeight">체중 추이</span>
+          </span>
+          <span class="legend-item" id="legend-initial-wrap" style="display:none">
+            <span class="legend-line dashed-bronze"></span>
+            <span id="legend-initial-text"></span>
+          </span>
+          <span class="legend-item" id="legend-target-wrap" style="display:none">
+            <span class="legend-line dashed-primary"></span>
+            <span id="legend-target-text"></span>
+          </span>
+        </div>
+
+        <div class="chart-canvas-wrap">
+          <canvas id="weight-chart"></canvas>
+          <div id="chart-empty" class="chart-empty" style="display:none">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true" style="color:var(--text-muted)">
+              <path d="M5 27H31" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M7 22L14 16L20 19L29 10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3"/>
+            </svg>
+            <p id="chart-empty-text" style="margin:0;font-size:0.88rem"></p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Quick Weight Entry Card -->
+      <article class="card entry-panel">
+        <div class="section-head">
+          <div>
+            <span class="section-index">ATELIER LOG</span>
+            <h2 class="section-title" data-i18n="quickEntryTitle">체중 기록</h2>
+            <p class="section-subtitle" data-i18n="quickEntrySub">현재 시각이 자동으로 채워집니다</p>
+          </div>
+        </div>
+
+        <form id="weight-form" class="form-stack" autocomplete="off">
+          <div class="field-group">
+            <label for="input-weight" class="field-label" data-i18n="weightKgLabel">체중 (kg)</label>
+            <div class="weight-input-shell">
+              <input
+                type="number"
+                id="input-weight"
+                class="weight-input tabular"
+                inputmode="decimal"
+                step="0.1"
+                min="20"
+                max="350"
+                placeholder="65.0"
+                required
+              />
+              <span class="weight-unit-suffix">kg</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="input-datetime" class="field-label" data-i18n="dateTimeLabel">측정 날짜 및 시간</label>
+              <button type="button" id="reset-now-btn" class="kpi-action-link" data-i18n="setNow">현재 시각</button>
+            </div>
+            <input type="datetime-local" id="input-datetime" class="text-input tabular" required />
+          </div>
+
+          <div class="field-group">
+            <label for="input-memo" class="field-label" data-i18n="memoLabel">간단한 메모 (선택)</label>
+            <div class="memo-presets" id="memo-presets" role="group" aria-label="Quick memo presets"></div>
+            <input type="text" id="input-memo" class="text-input" maxlength="80" data-i18n-placeholder="memoPlaceholder" placeholder="예: 아침 공복 측정" />
+          </div>
+
+          <button type="submit" class="btn-primary" id="save-weight-btn" style="margin-top:auto" data-i18n="saveRecord">기록 저장</button>
+        </form>
+      </article>
+    </section>
+
+    <!-- Section II: Initial Weight & Multi-Stage Goal Management -->
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <span class="section-index">SECTION II · SCULPTING MILESTONES</span>
+          <h2 class="section-title" data-i18n="goalSectionTitle">조각의 여정 및 목표 관리</h2>
+          <p class="section-subtitle" data-i18n="goalSectionSub">초기 원석 체중과 단계별 목표를 설정하고 달성률을 확인하세요</p>
+        </div>
+        <button type="button" id="open-add-goal-btn" class="btn-secondary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span data-i18n="addGoal">목표 추가</span>
+        </button>
+      </div>
+
+      <div class="goal-layout">
+        <!-- Left: Visual Journey Progress -->
+        <div class="journey-panel">
+          <div class="journey-nodes">
+            <div class="journey-node">
+              <span class="journey-node-label" data-i18n="initialWeight">초기 체중</span>
+              <span id="journey-initial-val" class="journey-node-val tabular">—</span>
+              <span id="journey-initial-sub" class="journey-node-sub"></span>
+            </div>
+            <div class="journey-node center">
+              <span class="journey-node-label" data-i18n="currentWeightShort">현재 체중</span>
+              <span id="journey-current-val" class="journey-node-val tabular">—</span>
+              <span id="journey-current-sub" class="journey-node-sub tabular"></span>
+            </div>
+            <div class="journey-node right">
+              <span class="journey-node-label" data-i18n="targetWeight">목표 체중</span>
+              <span id="journey-target-val" class="journey-node-val tabular">—</span>
+              <span id="journey-target-sub" class="journey-node-sub tabular"></span>
+            </div>
+          </div>
+
+          <div>
+            <div class="progress-track-lg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="journey-progressbar">
+              <div class="progress-fill-lg" id="journey-progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="journey-summary-row" style="margin-top:10px">
+              <span id="journey-remaining-text" class="tabular" style="color:var(--text-secondary)"></span>
+              <strong id="journey-pct-text" class="tabular" style="color:var(--accent-primary)"></strong>
+            </div>
+          </div>
+
+          <div class="baseline-row">
+            <span id="baseline-description"></span>
+            <button type="button" id="edit-initial-btn" class="btn-secondary" style="height:34px;font-size:0.8rem" data-i18n="editInitialWeight">초기 체중 수정</button>
+          </div>
+        </div>
+
+        <!-- Right: Milestone Goals List -->
+        <div>
+          <div id="goal-list" class="goal-list"></div>
+          <div id="goal-empty" class="empty-state" style="display:none;padding:24px 12px">
+            <p data-i18n="goalEmptyDesc">아직 설정된 목표가 없습니다. 1차 목표 체중과 날짜를 추가해 보세요.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section III: Sculptor's Bronze & Marble Medallions (8 Badges) -->
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <span class="section-index">SECTION III · MEDALLIONS OF DISCIPLINE</span>
+          <h2 class="section-title" data-i18n="badgesTitle">다비드 조각가 메달리온</h2>
+          <p class="section-subtitle" data-i18n="badgesSub">매일의 정질과 절제가 카라라 대리석 위 고전적 걸작으로 완성됩니다</p>
+        </div>
+        <span id="badges-count-summary" class="badge-progress-summary tabular">0 / 8</span>
+      </div>
+
+      <div id="badges-grid" class="badges-grid"></div>
+    </section>
+
+    <!-- Section IV: Archival Weight History Ledger & Data Backup -->
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <span class="section-index">SECTION IV · ARCHIVAL LEDGER</span>
+          <h2 class="section-title" data-i18n="historyTitle">체중 기록 이력</h2>
+          <p class="section-subtitle" id="history-count-sub"></p>
+        </div>
+      </div>
+
+      <div class="history-toolbar">
+        <div class="search-box">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input type="search" id="history-search" data-i18n-placeholder="searchPlaceholder" placeholder="날짜 또는 메모 검색..." />
+        </div>
+
+        <div class="backup-actions">
+          <button type="button" id="export-json-btn" class="btn-secondary" data-i18n="exportJson">JSON 내보내기</button>
+          <button type="button" id="export-csv-btn" class="btn-secondary" data-i18n="exportCsv">CSV 내보내기</button>
+          <button type="button" id="import-data-btn" class="btn-secondary" data-i18n="importData">가져오기</button>
+          <button type="button" id="download-html-btn" class="btn-secondary" data-i18n="downloadHtml">HTML 저장</button>
+          <input type="file" id="import-file-input" accept=".json,.csv,application/json,text/csv" style="display:none" />
+        </div>
+      </div>
+
+      <!-- Desktop Data Table -->
+      <div class="history-table-wrap" id="history-table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th data-i18n="colDateTime">날짜 및 시간</th>
+              <th class="num-col" data-i18n="colWeight">체중</th>
+              <th class="num-col" data-i18n="colDelta">이전 대비</th>
+              <th class="num-col" data-i18n="colBmi">BMI</th>
+              <th data-i18n="colMemo">메모</th>
+              <th class="num-col" data-i18n="colActions">관리</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Stacked Ledger -->
+      <div id="history-mobile-list" class="history-mobile-list"></div>
+
+      <!-- Empty State -->
+      <div id="history-empty" class="empty-state" style="display:none">
+        <svg width="40" height="40" viewBox="0 0 36 36" fill="none" aria-hidden="true" style="color:var(--text-muted)">
+          <path d="M9 30H27M11 26H25M13 26V12M23 26V12M10 12H26M12 8H24" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+        <p id="history-empty-text"></p>
+        <div class="empty-actions" id="history-empty-actions">
+          <button type="button" id="focus-weight-btn" class="btn-primary" style="height:40px;font-size:0.86rem" data-i18n="logFirstEntry">첫 체중 기록하기</button>
+          <button type="button" id="load-sample-btn" class="btn-secondary" data-i18n="loadSampleData">예시 데이터로 미리보기</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================
+       Quiet Architectural Footer
+  =================================================================== -->
+  <footer class="app-footer">
+    <span id="storage-mode-note"></span>
+    <div class="footer-links">
+      <button type="button" id="footer-firebase-guide-btn" class="footer-link-btn" data-i18n="firebaseGuideLink">Firebase 클라우드 설정 안내</button>
+      <button type="button" id="footer-clear-data-btn" class="footer-link-btn" data-i18n="clearAllData">전체 데이터 초기화</button>
+    </div>
+  </footer>
+
+  <!-- ===================================================================
+       Modals (Height/BMI, Initial Weight, Add/Edit Goal, Edit Entry, Confirm, Firebase Setup)
+  =================================================================== -->
+  <!-- 1. Height & BMI Settings Modal -->
+  <div id="modal-height" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-height-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-height-title" class="modal-title" data-i18n="heightModalTitle">신장 및 BMI 기준 설정</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-height" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="height-form" class="form-stack">
+        <div class="field-group">
+          <label for="modal-height-input" class="field-label" data-i18n="heightCmLabel">신장 (cm)</label>
+          <input type="number" id="modal-height-input" class="text-input tabular" inputmode="decimal" step="0.1" min="80" max="250" placeholder="172.0" required />
+        </div>
+        <div class="field-group">
+          <label for="modal-bmi-standard" class="field-label" data-i18n="bmiStandardLabel">BMI 판정 기준</label>
+          <select id="modal-bmi-standard" class="text-input">
+            <option value="asia" data-i18n="bmiStdAsia">아시아-태평양 / 대한비만학회 (정상 18.5 ~ 22.9)</option>
+            <option value="who" data-i18n="bmiStdWho">국제 WHO 기준 (정상 18.5 ~ 24.9)</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal="modal-height" data-i18n="cancel">취소</button>
+          <button type="submit" class="btn-primary" style="height:40px;font-size:0.88rem" data-i18n="save">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Initial Baseline Weight Modal -->
+  <div id="modal-initial" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-initial-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-initial-title" class="modal-title" data-i18n="initialModalTitle">초기 기준 체중 설정</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-initial" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="initial-form" class="form-stack">
+        <p style="margin:0;font-size:0.84rem;color:var(--text-secondary)" data-i18n="initialModalDesc">
+          비워두면 가장 오래된 체중 기록이 자동으로 초기 기준 체중으로 사용됩니다.
+        </p>
+        <div class="field-group">
+          <label for="modal-initial-input" class="field-label" data-i18n="customInitialLabel">직접 지정 체중 (kg)</label>
+          <input type="number" id="modal-initial-input" class="text-input tabular" inputmode="decimal" step="0.1" min="20" max="350" placeholder="72.5" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="reset-initial-auto-btn" class="btn-subtle-ghost" data-i18n="useFirstRecord">최초 기록 자동 사용</button>
+          <button type="button" class="btn-secondary" data-close-modal="modal-initial" data-i18n="cancel">취소</button>
+          <button type="submit" class="btn-primary" style="height:40px;font-size:0.88rem" data-i18n="save">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Add / Edit Goal Modal -->
+  <div id="modal-goal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-goal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-goal-title" class="modal-title" data-i18n="goalModalAddTitle">새 목표 추가</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-goal" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="goal-form" class="form-stack">
+        <input type="hidden" id="modal-goal-id" />
+        <div class="field-group">
+          <label for="modal-goal-name" class="field-label" data-i18n="goalNameLabel">목표 이름</label>
+          <input type="text" id="modal-goal-name" class="text-input" maxlength="40" data-i18n-placeholder="goalNamePlaceholder" placeholder="예: 1차 감량 목표" />
+        </div>
+        <div class="field-group">
+          <label for="modal-goal-weight" class="field-label" data-i18n="targetWeightKgLabel">목표 체중 (kg)</label>
+          <input type="number" id="modal-goal-weight" class="text-input tabular" inputmode="decimal" step="0.1" min="20" max="350" placeholder="64.0" required />
+        </div>
+        <div class="field-group">
+          <label for="modal-goal-date" class="field-label" data-i18n="targetDateLabel">목표 날짜</label>
+          <input type="date" id="modal-goal-date" class="text-input tabular" required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal="modal-goal" data-i18n="cancel">취소</button>
+          <button type="submit" class="btn-primary" style="height:40px;font-size:0.88rem" data-i18n="save">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Edit Weight Entry Modal -->
+  <div id="modal-edit-entry" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-edit-entry-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-edit-entry-title" class="modal-title" data-i18n="editEntryTitle">체중 기록 수정</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-edit-entry" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="edit-entry-form" class="form-stack">
+        <input type="hidden" id="edit-entry-id" />
+        <div class="field-group">
+          <label for="edit-entry-weight" class="field-label" data-i18n="weightKgLabel">체중 (kg)</label>
+          <input type="number" id="edit-entry-weight" class="text-input tabular" inputmode="decimal" step="0.1" min="20" max="350" required />
+        </div>
+        <div class="field-group">
+          <label for="edit-entry-datetime" class="field-label" data-i18n="dateTimeLabel">측정 날짜 및 시간</label>
+          <input type="datetime-local" id="edit-entry-datetime" class="text-input tabular" required />
+        </div>
+        <div class="field-group">
+          <label for="edit-entry-memo" class="field-label" data-i18n="memoLabel">간단한 메모 (선택)</label>
+          <input type="text" id="edit-entry-memo" class="text-input" maxlength="80" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal="modal-edit-entry" data-i18n="cancel">취소</button>
+          <button type="submit" class="btn-primary" style="height:40px;font-size:0.88rem" data-i18n="save">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. Confirmation Modal -->
+  <div id="modal-confirm" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-title">
+    <div class="modal-dialog" style="max-width:400px">
+      <div class="modal-header">
+        <h3 id="modal-confirm-title" class="modal-title"></h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-confirm" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p id="modal-confirm-msg" style="margin:0;font-size:0.9rem;color:var(--text-secondary)"></p>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" data-close-modal="modal-confirm" data-i18n="cancel">취소</button>
+        <button type="button" id="modal-confirm-ok" class="btn-primary" style="height:40px;font-size:0.88rem;background-color:var(--status-obese);color:#FFFFFF" data-i18n="confirmDelete">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Firebase Setup Guide Modal -->
+  <div id="modal-firebase" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-firebase-title">
+    <div class="modal-dialog" style="max-width:520px">
+      <div class="modal-header">
+        <h3 id="modal-firebase-title" class="modal-title" data-i18n="firebaseModalTitle">Firebase Google 로그인 및 클라우드 동기화</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-firebase" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p style="margin:0 0 12px;font-size:0.86rem;color:var(--text-secondary)" data-i18n="firebaseModalIntro">
+        현재는 브라우저 로컬 저장소(localStorage) 모드로 안전하게 작동 중입니다. 휴대폰과 PC 간 실시간 동기화를 사용하려면 Firebase 프로젝트 설정을 연결하세요.
+      </p>
+      <ol class="guide-steps" id="firebase-guide-steps"></ol>
+      <div class="field-group">
+        <label for="firebase-config-textarea" class="field-label" data-i18n="firebaseConfigLabel">firebaseConfig JSON 붙여넣기 (브라우저에 바로 연결하거나 index.html 상단에 입력)</label>
+        <textarea id="firebase-config-textarea" class="code-snippet" spellcheck="false" placeholder='{
+  "apiKey": "AIza...",
+  "authDomain": "your-app.firebaseapp.com",
+  "projectId": "your-app",
+  "storageBucket": "your-app.appspot.com",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
+}'></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="clear-firebase-config-btn" class="btn-subtle-ghost" data-i18n="resetFirebaseConfig">연결 해제</button>
+        <button type="button" class="btn-secondary" data-close-modal="modal-firebase" data-i18n="close">닫기</button>
+        <button type="button" id="save-firebase-config-btn" class="btn-primary" style="height:40px;font-size:0.88rem" data-i18n="connectFirebase">설정 저장 및 연결</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Region -->
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ===================================================================
+       Application Logic (Pure ES6+ Vanilla JS + Firebase Modular v10+ CDN)
+  =================================================================== -->
+  <script>
+  (() => {
+    "use strict";
+    /**
+     * =========================================================================
+     * [Firebase 클라우드 동기화 설정 가이드 — GitHub Pages / Netlify 배포용]
+     * =========================================================================
+     * 1. https://console.firebase.google.com 에서 프로젝트를 생성하세요.
+     * 2. [Authentication] → [Sign-in method]에서 'Google' 공급자를 활성화하고,
+     *    [Settings] → [Authorized domains]에 배포 도메인(예: username.github.io,
+     *    your-site.netlify.app)을 추가하세요.
+     * 3. [Firestore Database]를 생성하고 아래 보안 규칙을 적용하세요:
+     *    rules_version = '2';
+     *    service cloud.firestore {
+     *      match /databases/{database}/documents {
+     *        match /users/{userId}/{document=**} {
+     *          allow read, write: if request.auth != null && request.auth.uid == userId;
+     *        }
+     *      }
+     *    }
+     * 4. 프로젝트 설정(웹 앱 추가)에서 발급된 firebaseConfig 값을 아래 객체에 붙여넣으세요.
+     *    비어 있는 상태에서도 브라우저 localStorage 모드로 모든 기능이 완벽히 작동합니다.
+     * =========================================================================
+     */
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    const FIREBASE_SDK_VERSION = "10.12.5";
+
+    /* =====================================================================
+       1. Internationalization Dictionary (KO, EN, JA, ZH) — David Motif
+    ===================================================================== */
+    const I18N = {
+      ko: {
+        brandName: "DAVID",
+        pageTitle: "DAVID — 체중 및 목표 조각 기록",
+        studioKicker: "FIRENZE · PROPORTIO CORPORIS",
+        languageLabel: "언어 선택",
+        googleSignIn: "Google 계정으로 로그인",
+        signInShort: "로그인",
+        signOut: "로그아웃",
+        dashboardHeading: "대리석 속에서 본연의 균형을 조각하다",
+        davidQuote: "“나는 대리석 안의 천사를 보았고, 그를 자유롭게 할 때까지 조각했다.” — 미켈란젤로",
+        kpiCurrentWeight: "현재 체중",
+        kpiWeeklyAvg: "주간 평균 (7일)",
+        kpiBmi: "체질량지수 (BMI)",
+        kpiGoalProgress: "목표 달성률",
+        setHeight: "신장 설정",
+        editHeight: "신장 수정",
+        noRecordsYet: "기록 없음",
+        vsInitial: "초기 대비",
+        sameAsInitial: "초기 체중과 동일",
+        entriesCount: "{n}회 기록",
+        vsLastWeek: "지난주 평균 대비 {delta}",
+        noPrevWeek: "직전 주 비교 데이터 없음",
+        noThisWeek: "최근 7일 기록 없음",
+        heightNotSet: "신장을 입력하면 자동 계산됩니다",
+        heightInfo: "신장 {h} cm · {std}",
+        stdAsiaShort: "대한비만학회",
+        stdWhoShort: "WHO 기준",
+        bmiUnder: "저체중",
+        bmiNormal: "정상",
+        bmiOver: "과체중",
+        bmiObese: "비만",
+        noGoalSet: "목표를 설정해 보세요",
+        targetShort: "목표 {w} kg",
+        dDayLeft: "D-{d}",
+        dDayToday: "D-Day",
+        dDayOver: "D+{d}",
+        quickEntryTitle: "체중 기록",
+        quickEntrySub: "현재 시각이 자동으로 채워집니다",
+        weightKgLabel: "체중 (kg)",
+        dateTimeLabel: "측정 날짜 및 시간",
+        setNow: "현재 시각",
+        memoLabel: "간단한 메모 (선택)",
+        memoPlaceholder: "예: 아침 공복 측정",
+        memoPresets: ["공복", "운동 후", "아침 식사 후", "저녁 식사 후", "취침 전"],
+        saveRecord: "기록 저장",
+        chartTitle: "체중 변화 추이",
+        chartRangeSub: "{count}개 기록 표시 중",
+        period7d: "1주일",
+        period30d: "1개월",
+        period90d: "3개월",
+        periodAll: "전체",
+        legendWeight: "체중 추이",
+        legendInitial: "초기 기준 ({w} kg)",
+        legendTarget: "목표 체중 ({w} kg)",
+        chartEmptyNoData: "첫 체중을 기록하면 변화 곡선이 이곳에 새겨집니다.",
+        chartEmptyPeriod: "선택한 기간에 기록된 체중이 없습니다.",
+        goalSectionTitle: "조각의 여정 및 목표 관리",
+        goalSectionSub: "초기 원석 체중과 단계별 목표를 설정하고 달성률을 확인하세요",
+        addGoal: "목표 추가",
+        initialWeight: "초기 체중",
+        currentWeightShort: "현재 체중",
+        targetWeight: "목표 체중",
+        autoBaselineTag: "최초 기록 기준",
+        customBaselineTag: "직접 지정 기준",
+        baselineDescAuto: "초기 체중: 최초 기록({w} kg)이 자동 적용 중",
+        baselineDescCustom: "초기 체중: 사용자 지정({w} kg) 적용 중",
+        baselineDescEmpty: "첫 체중을 기록하거나 초기 체중을 직접 설정할 수 있습니다.",
+        editInitialWeight: "초기 체중 수정",
+        remainingToLose: "목표까지 {kg} kg 감량 남음",
+        remainingToGain: "목표까지 {kg} kg 증량 남음",
+        goalAchievedText: "목표 달성 완료 ({kg} kg 초과 달성)",
+        goalExactAchieved: "목표 체중에 정확히 도달했습니다",
+        goalSetPrompt: "목표를 추가하면 진행 바가 표시됩니다.",
+        goalEmptyDesc: "아직 설정된 목표가 없습니다. 1차 목표 체중과 날짜를 추가해 보세요.",
+        edit: "수정",
+        delete: "삭제",
+        badgesTitle: "다비드 조각가 메달리온",
+        badgesSub: "매일의 정질과 절제가 카라라 대리석 위 고전적 걸작으로 완성됩니다",
+        badgeUnlocked: "획득 완료",
+        badgeLocked: "미획득",
+        badges: {
+          first_record: { name: "첫 정질", desc: "첫 체중 데이터 등록 완료" },
+          streak_3: { name: "석공의 리듬", desc: "3일 연속 체중 기록 달성" },
+          streak_7: { name: "카라라의 기틀", desc: "7일 연속 체중 기록 달성" },
+          delta_1kg: { name: "원석의 다듬음", desc: "초기 대비 목표 방향 1kg 변화 달성" },
+          delta_3kg: { name: "형상의 윤곽", desc: "초기 대비 목표 방향 3kg 변화 달성" },
+          goal_50: { name: "황금비의 문턱", desc: "활성 목표 달성률 50% 이상 돌파" },
+          goal_100: { name: "완성된 다비드", desc: "활성 목표 체중 100% 달성" },
+          healthy_bmi: { name: "고전의 균형", desc: "BMI 지수 정상 범위 진입 및 유지" }
+        },
+        badgeProgressDays: "{cur} / {max}일",
+        badgeProgressKg: "{cur} / {max} kg",
+        badgeProgressPct: "{cur}% / {max}%",
+        badgeNeedHeight: "신장 설정 필요",
+        badgeBmiCurrent: "현재 BMI {bmi}",
+        historyTitle: "체중 기록 이력",
+        historyCountSub: "총 {n}개의 기록",
+        searchPlaceholder: "날짜 또는 메모 검색...",
+        exportJson: "JSON 내보내기",
+        exportCsv: "CSV 내보내기",
+        importData: "가져오기",
+        downloadHtml: "HTML 저장",
+        colDateTime: "날짜 및 시간",
+        colWeight: "체중",
+        colDelta: "이전 대비",
+        colBmi: "BMI",
+        colMemo: "메모",
+        colActions: "관리",
+        historyEmptyFirst: "아직 기록된 체중이 없습니다. 오늘의 첫 기록을 남겨 보세요.",
+        historyEmptySearch: "검색 조건과 일치하는 기록이 없습니다.",
+        logFirstEntry: "첫 체중 기록하기",
+        loadSampleData: "예시 데이터로 미리보기",
+        storageLocalNote: "로컬 모드 · 데이터는 이 브라우저에 안전하게 저장됩니다",
+        storageCloudNote: "클라우드 동기화 활성 · {email}",
+        firebaseGuideLink: "Firebase 클라우드 설정 안내",
+        clearAllData: "전체 데이터 초기화",
+        heightModalTitle: "신장 및 BMI 기준 설정",
+        heightCmLabel: "신장 (cm)",
+        bmiStandardLabel: "BMI 판정 기준",
+        bmiStdAsia: "아시아-태평양 / 대한비만학회 (정상 18.5 ~ 22.9)",
+        bmiStdWho: "국제 WHO 기준 (정상 18.5 ~ 24.9)",
+        initialModalTitle: "초기 기준 체중 설정",
+        initialModalDesc: "비워두면 가장 오래된 체중 기록이 자동으로 초기 기준 체중으로 사용됩니다.",
+        customInitialLabel: "직접 지정 체중 (kg)",
+        useFirstRecord: "최초 기록 자동 사용",
+        goalModalAddTitle: "새 목표 추가",
+        goalModalEditTitle: "목표 수정",
+        goalNameLabel: "목표 이름",
+        goalNamePlaceholder: "예: 1차 감량 목표",
+        defaultGoalTitle: "{n}차 목표",
+        targetWeightKgLabel: "목표 체중 (kg)",
+        targetDateLabel: "목표 날짜",
+        editEntryTitle: "체중 기록 수정",
+        cancel: "취소",
+        save: "저장",
+        close: "닫기",
+        confirmDelete: "삭제",
+        confirmDeleteEntryTitle: "체중 기록 삭제",
+        confirmDeleteEntryMsg: "{date} ({weight} kg) 기록을 삭제하시겠습니까?",
+        confirmDeleteGoalTitle: "목표 삭제",
+        confirmDeleteGoalMsg: "'{name}' 목표를 삭제하시겠습니까?",
+        confirmClearAllTitle: "전체 데이터 초기화",
+        confirmClearAllMsg: "모든 체중 기록, 목표, 신장 설정이 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
+        firebaseModalTitle: "Firebase Google 로그인 및 클라우드 동기화",
+        firebaseModalIntro: "현재는 브라우저 로컬 저장소(localStorage) 모드로 안전하게 작동 중입니다. 휴대폰과 PC 간 실시간 동기화를 사용하려면 Firebase 프로젝트 설정을 연결하세요.",
+        firebaseSteps: [
+          "Firebase 콘솔에서 새 프로젝트를 만들고 Authentication에서 Google 로그인을 활성화합니다.",
+          "Authentication 설정의 승인된 도메인에 배포할 주소(예: github.io, netlify.app)를 추가합니다.",
+          "Firestore Database를 만들고 웹 앱 설정에서 받은 firebaseConfig JSON을 아래에 붙여넣거나 index.html 상단에 입력하세요."
+        ],
+        firebaseConfigLabel: "firebaseConfig JSON 붙여넣기 (브라우저에 바로 연결하거나 index.html 상단에 입력)",
+        resetFirebaseConfig: "연결 해제",
+        connectFirebase: "설정 저장 및 연결",
+        toastSaved: "체중 기록이 저장되었습니다.",
+        toastUpdated: "기록이 수정되었습니다.",
+        toastDeleted: "기록이 삭제되었습니다.",
+        toastHeightSaved: "신장 및 BMI 기준이 저장되었습니다.",
+        toastInitialSaved: "초기 기준 체중이 업데이트되었습니다.",
+        toastGoalSaved: "목표가 저장되었습니다.",
+        toastGoalDeleted: "목표가 삭제되었습니다.",
+        toastBadgeUnlocked: "새 메달리온 획득: {name}",
+        toastExportDone: "백업 파일을 다운로드했습니다.",
+        toastHtmlDone: "GitHub Pages / Netlify 배포용 단일 index.html 파일을 저장했습니다.",
+        toastImportDone: "{n}개의 기록을 불러왔습니다.",
+        toastImportErr: "파일 형식을 확인해 주세요. (JSON 또는 CSV)",
+        toastSampleLoaded: "최근 14일 예시 데이터를 불러왔습니다.",
+        toastCleared: "모든 데이터를 초기화했습니다.",
+        toastFirebaseConnected: "Firebase 연결 완료. 이제 Google 로그인을 사용할 수 있습니다.",
+        toastFirebaseInvalid: "유효한 firebaseConfig JSON 형식이 아닙니다. (apiKey, projectId 필수)",
+        toastFirebaseDisconnected: "Firebase 연결을 해제하고 로컬 모드로 전환했습니다.",
+        toastSignInSuccess: "{name}님으로 로그인하여 클라우드와 동기화했습니다.",
+        toastSignOutSuccess: "로그아웃되었습니다. 로컬 모드로 전환합니다.",
+        toastAuthError: "로그인 중 오류가 발생했습니다: {msg}",
+        invalidWeight: "올바른 체중(20~350 kg)을 입력해 주세요."
+      },
+      en: {
+        brandName: "DAVID",
+        pageTitle: "DAVID — Classical Weight & Proportion Ledger",
+        studioKicker: "FIRENZE · PROPORTIO CORPORIS",
+        languageLabel: "Language",
+        googleSignIn: "Sign in with Google",
+        signInShort: "Sign in",
+        signOut: "Sign out",
+        dashboardHeading: "Carving your truest form from marble",
+        davidQuote: "“I saw the angel in the marble and carved until I set him free.” — Michelangelo",
+        kpiCurrentWeight: "Current Weight",
+        kpiWeeklyAvg: "7-Day Average",
+        kpiBmi: "Body Mass Index",
+        kpiGoalProgress: "Goal Progress",
+        setHeight: "Set height",
+        editHeight: "Edit height",
+        noRecordsYet: "No entries",
+        vsInitial: "vs. start",
+        sameAsInitial: "Same as start",
+        entriesCount: "{n} entries",
+        vsLastWeek: "{delta} vs. prior week",
+        noPrevWeek: "No prior week data",
+        noThisWeek: "No entries in 7 days",
+        heightNotSet: "Add height to calculate BMI",
+        heightInfo: "Height {h} cm · {std}",
+        stdAsiaShort: "Asia-Pacific",
+        stdWhoShort: "WHO",
+        bmiUnder: "Underweight",
+        bmiNormal: "Normal",
+        bmiOver: "Overweight",
+        bmiObese: "Obese",
+        noGoalSet: "Add a target goal",
+        targetShort: "Target {w} kg",
+        dDayLeft: "D-{d}",
+        dDayToday: "D-Day",
+        dDayOver: "D+{d}",
+        quickEntryTitle: "Log Weight",
+        quickEntrySub: "Current date & time are pre-filled automatically",
+        weightKgLabel: "Weight (kg)",
+        dateTimeLabel: "Date & Time",
+        setNow: "Now",
+        memoLabel: "Short Note (Optional)",
+        memoPlaceholder: "e.g., Morning fasting",
+        memoPresets: ["Fasting", "Post-workout", "After breakfast", "After dinner", "Before sleep"],
+        saveRecord: "Save Entry",
+        chartTitle: "Weight Trend",
+        chartRangeSub: "Showing {count} entries",
+        period7d: "1W",
+        period30d: "1M",
+        period90d: "3M",
+        periodAll: "All",
+        legendWeight: "Weight",
+        legendInitial: "Start ({w} kg)",
+        legendTarget: "Target ({w} kg)",
+        chartEmptyNoData: "Log your first weight to engrave your proportion curve here.",
+        chartEmptyPeriod: "No weight entries found in this period.",
+        goalSectionTitle: "Sculpting Journey & Milestones",
+        goalSectionSub: "Set your raw baseline weight and phased target milestones",
+        addGoal: "Add Goal",
+        initialWeight: "Start Weight",
+        currentWeightShort: "Current",
+        targetWeight: "Target Weight",
+        autoBaselineTag: "From first record",
+        customBaselineTag: "Custom baseline",
+        baselineDescAuto: "Baseline: automatically using earliest record ({w} kg)",
+        baselineDescCustom: "Baseline: custom start weight ({w} kg)",
+        baselineDescEmpty: "Log your first entry or set a custom baseline weight.",
+        editInitialWeight: "Edit Start Weight",
+        remainingToLose: "{kg} kg left to lose",
+        remainingToGain: "{kg} kg left to gain",
+        goalAchievedText: "Goal achieved (+{kg} kg beyond target)",
+        goalExactAchieved: "Reached exact target weight",
+        goalSetPrompt: "Add a goal to track your progress bar.",
+        goalEmptyDesc: "No goals configured yet. Add your first target weight and date.",
+        edit: "Edit",
+        delete: "Delete",
+        badgesTitle: "Sculptor’s Medallions",
+        badgesSub: "Steady discipline and daily restraint reveal the masterpiece within",
+        badgeUnlocked: "Unlocked",
+        badgeLocked: "Locked",
+        badges: {
+          first_record: { name: "First Chisel", desc: "Logged your very first weight entry" },
+          streak_3: { name: "Sculptor’s Rhythm", desc: "Recorded weight for 3 consecutive days" },
+          streak_7: { name: "Carrara Foundation", desc: "Recorded weight for 7 consecutive days" },
+          delta_1kg: { name: "Shaping the Marble", desc: "Moved 1 kg toward your goal from baseline" },
+          delta_3kg: { name: "Emerging Contour", desc: "Moved 3 kg toward your goal from baseline" },
+          goal_50: { name: "Golden Ratio Mark", desc: "Reached 50% of your active goal" },
+          goal_100: { name: "David Unveiled", desc: "Achieved 100% of your active target weight" },
+          healthy_bmi: { name: "Classical Equilibrium", desc: "Entered or maintained normal BMI range" }
+        },
+        badgeProgressDays: "{cur} / {max} days",
+        badgeProgressKg: "{cur} / {max} kg",
+        badgeProgressPct: "{cur}% / {max}%",
+        badgeNeedHeight: "Set height first",
+        badgeBmiCurrent: "Current BMI {bmi}",
+        historyTitle: "Weight History",
+        historyCountSub: "{n} total records",
+        searchPlaceholder: "Search date or memo...",
+        exportJson: "Export JSON",
+        exportCsv: "Export CSV",
+        importData: "Import",
+        downloadHtml: "Save HTML",
+        colDateTime: "Date & Time",
+        colWeight: "Weight",
+        colDelta: "Change",
+        colBmi: "BMI",
+        colMemo: "Memo",
+        colActions: "Actions",
+        historyEmptyFirst: "No weight entries yet. Log your first measurement above.",
+        historyEmptySearch: "No records match your search.",
+        logFirstEntry: "Log First Weight",
+        loadSampleData: "Preview with Sample Data",
+        storageLocalNote: "Local mode · Data is stored privately in this browser",
+        storageCloudNote: "Cloud sync active · {email}",
+        firebaseGuideLink: "Firebase Cloud Sync Guide",
+        clearAllData: "Reset All Data",
+        heightModalTitle: "Height & BMI Standard",
+        heightCmLabel: "Height (cm)",
+        bmiStandardLabel: "BMI Classification",
+        bmiStdAsia: "Asia-Pacific (Normal 18.5 – 22.9)",
+        bmiStdWho: "WHO Global (Normal 18.5 – 24.9)",
+        initialModalTitle: "Starting Baseline Weight",
+        initialModalDesc: "Leave blank to automatically use your earliest chronological weight entry.",
+        customInitialLabel: "Custom Baseline (kg)",
+        useFirstRecord: "Use Earliest Record",
+        goalModalAddTitle: "Add New Goal",
+        goalModalEditTitle: "Edit Goal",
+        goalNameLabel: "Goal Label",
+        goalNamePlaceholder: "e.g., Phase 1 Target",
+        defaultGoalTitle: "Milestone {n}",
+        targetWeightKgLabel: "Target Weight (kg)",
+        targetDateLabel: "Target Date",
+        editEntryTitle: "Edit Weight Entry",
+        cancel: "Cancel",
+        save: "Save",
+        close: "Close",
+        confirmDelete: "Delete",
+        confirmDeleteEntryTitle: "Delete Entry",
+        confirmDeleteEntryMsg: "Delete the record from {date} ({weight} kg)?",
+        confirmDeleteGoalTitle: "Delete Goal",
+        confirmDeleteGoalMsg: "Delete the goal '{name}'?",
+        confirmClearAllTitle: "Reset All Data",
+        confirmClearAllMsg: "All weight logs, goals, and height settings will be permanently removed.",
+        firebaseModalTitle: "Firebase Google Sign-In & Cloud Sync",
+        firebaseModalIntro: "You are currently using local browser storage. Connect a Firebase project to sync across phone and desktop.",
+        firebaseSteps: [
+          "Create a Firebase project and enable Google under Authentication → Sign-in method.",
+          "Add your hosted domain (e.g., github.io or netlify.app) to Authorized domains.",
+          "Enable Firestore Database and paste your web firebaseConfig JSON below or directly inside index.html."
+        ],
+        firebaseConfigLabel: "Paste firebaseConfig JSON (connects immediately or edit index.html)",
+        resetFirebaseConfig: "Disconnect",
+        connectFirebase: "Save & Connect",
+        toastSaved: "Weight entry saved.",
+        toastUpdated: "Entry updated.",
+        toastDeleted: "Entry deleted.",
+        toastHeightSaved: "Height and BMI standard saved.",
+        toastInitialSaved: "Starting baseline weight updated.",
+        toastGoalSaved: "Goal saved.",
+        toastGoalDeleted: "Goal deleted.",
+        toastBadgeUnlocked: "Medallion unlocked: {name}",
+        toastExportDone: "Backup file downloaded.",
+        toastHtmlDone: "Standalone index.html saved for GitHub Pages / Netlify.",
+        toastImportDone: "Imported {n} weight records.",
+        toastImportErr: "Could not read file. Please upload valid JSON or CSV.",
+        toastSampleLoaded: "Loaded 14 days of sample data.",
+        toastCleared: "All data has been reset.",
+        toastFirebaseConnected: "Firebase connected. You can now sign in with Google.",
+        toastFirebaseInvalid: "Invalid firebaseConfig JSON (apiKey and projectId required).",
+        toastFirebaseDisconnected: "Firebase disconnected. Switched to local mode.",
+        toastSignInSuccess: "Signed in as {name}. Cloud sync active.",
+        toastSignOutSuccess: "Signed out. Switched to local mode.",
+        toastAuthError: "Sign-in error: {msg}",
+        invalidWeight: "Please enter a valid weight between 20 and 350 kg."
+      },
+      ja: {
+        brandName: "DAVID",
+        pageTitle: "DAVID — 体重・目標 彫刻記録帳",
+        studioKicker: "FIRENZE · PROPORTIO CORPORIS",
+        languageLabel: "言語選択",
+        googleSignIn: "Googleでログイン",
+        signInShort: "ログイン",
+        signOut: "ログアウト",
+        dashboardHeading: "大理石の中から本来の均衡を刻む",
+        davidQuote: "「私は大理石の中に天使を見た。彼を解き放つまで彫り続けたのだ。」— ミケランジェロ",
+        kpiCurrentWeight: "現在の体重",
+        kpiWeeklyAvg: "週間平均 (7日)",
+        kpiBmi: "BMI (体格指数)",
+        kpiGoalProgress: "目標達成率",
+        setHeight: "身長設定",
+        editHeight: "身長編集",
+        noRecordsYet: "記録なし",
+        vsInitial: "開始比",
+        sameAsInitial: "開始時と同じ",
+        entriesCount: "{n}件",
+        vsLastWeek: "前週平均比 {delta}",
+        noPrevWeek: "前週の比較データなし",
+        noThisWeek: "直近7日間の記録なし",
+        heightNotSet: "身長を登録すると自動計算されます",
+        heightInfo: "身長 {h} cm · {std}",
+        stdAsiaShort: "アジア太平洋",
+        stdWhoShort: "WHO基準",
+        bmiUnder: "低体重",
+        bmiNormal: "普通体重",
+        bmiOver: "過体重",
+        bmiObese: "肥満",
+        noGoalSet: "目標を設定しましょう",
+        targetShort: "目標 {w} kg",
+        dDayLeft: "残り{d}日",
+        dDayToday: "当日",
+        dDayOver: "{d}日経過",
+        quickEntryTitle: "体重を記録",
+        quickEntrySub: "現在の日時が自動で入力されています",
+        weightKgLabel: "体重 (kg)",
+        dateTimeLabel: "測定日時",
+        setNow: "現在時刻",
+        memoLabel: "ひとことメモ（任意）",
+        memoPlaceholder: "例：起床後・空腹時",
+        memoPresets: ["空腹時", "運動後", "朝食後", "夕食後", "就寝前"],
+        saveRecord: "記録を保存",
+        chartTitle: "体重推移グラフ",
+        chartRangeSub: "{count}件の記録を表示中",
+        period7d: "1週間",
+        period30d: "1ヶ月",
+        period90d: "3ヶ月",
+        periodAll: "全期間",
+        legendWeight: "体重推移",
+        legendInitial: "開始基準 ({w} kg)",
+        legendTarget: "目標体重 ({w} kg)",
+        chartEmptyNoData: "最初の体重を記録すると推移曲線がここに刻まれます。",
+        chartEmptyPeriod: "選択した期間の記録がありません。",
+        goalSectionTitle: "彫刻の歩みと目標管理",
+        goalSectionSub: "開始体重と段階的な目標を設定して進捗を確認できます",
+        addGoal: "目標を追加",
+        initialWeight: "開始体重",
+        currentWeightShort: "現在体重",
+        targetWeight: "目標体重",
+        autoBaselineTag: "初回記録を自動適用",
+        customBaselineTag: "手動設定",
+        baselineDescAuto: "開始体重：最初の記録（{w} kg）を自動適用中",
+        baselineDescCustom: "開始体重：手動設定（{w} kg）を適用中",
+        baselineDescEmpty: "最初の体重を記録するか、開始体重を手動設定できます。",
+        editInitialWeight: "開始体重を編集",
+        remainingToLose: "目標まであと {kg} kg 減",
+        remainingToGain: "目標まであと {kg} kg 増",
+        goalAchievedText: "目標達成！（目標より {kg} kg 超過達成）",
+        goalExactAchieved: "目標体重にぴったり到達しました",
+        goalSetPrompt: "目標を追加すると進捗バーが表示されます。",
+        goalEmptyDesc: "まだ目標がありません。第1目標の体重と期日を追加してみましょう。",
+        edit: "編集",
+        delete: "削除",
+        badgesTitle: "ダビデ彫刻家メダリオン",
+        badgesSub: "日々の静かな鍛錬がカラーラ大理石の傑作を形づくります",
+        badgeUnlocked: "獲得済み",
+        badgeLocked: "未獲得",
+        badges: {
+          first_record: { name: "最初の一鑿", desc: "最初の体重記録を登録完了" },
+          streak_3: { name: "石工の律動", desc: "3日連続で体重を記録" },
+          streak_7: { name: "カラーラの礎", desc: "7日連続で体重を記録" },
+          delta_1kg: { name: "原石の研磨", desc: "開始体重から目標方向へ1kg変化" },
+          delta_3kg: { name: "輪郭の顕現", desc: "開始体重から目標方向へ3kg変化" },
+          goal_50: { name: "黄金比の半ば", desc: "設定目標の達成率50%を突破" },
+          goal_100: { name: "完成したダビデ", desc: "設定した目標体重を100%達成" },
+          healthy_bmi: { name: "古典の均衡", desc: "BMIが正常範囲に到達・維持" }
+        },
+        badgeProgressDays: "{cur} / {max}日",
+        badgeProgressKg: "{cur} / {max} kg",
+        badgeProgressPct: "{cur}% / {max}%",
+        badgeNeedHeight: "身長設定が必要",
+        badgeBmiCurrent: "現在 BMI {bmi}",
+        historyTitle: "体重履歴",
+        historyCountSub: "合計 {n}件の記録",
+        searchPlaceholder: "日付やメモを検索...",
+        exportJson: "JSON出力",
+        exportCsv: "CSV出力",
+        importData: "読込",
+        downloadHtml: "HTML保存",
+        colDateTime: "日時",
+        colWeight: "体重",
+        colDelta: "前回比",
+        colBmi: "BMI",
+        colMemo: "メモ",
+        colActions: "操作",
+        historyEmptyFirst: "まだ記録がありません。上のフォームから最初の体重を保存しましょう。",
+        historyEmptySearch: "検索条件に一致する記録がありません。",
+        logFirstEntry: "最初の体重を記録",
+        loadSampleData: "サンプルデータで試す",
+        storageLocalNote: "ローカルモード · データはこのブラウザに保存されます",
+        storageCloudNote: "クラウド同期中 · {email}",
+        firebaseGuideLink: "Firebaseクラウド同期設定",
+        clearAllData: "すべてのデータを初期化",
+        heightModalTitle: "身長とBMI基準の設定",
+        heightCmLabel: "身長 (cm)",
+        bmiStandardLabel: "BMI判定基準",
+        bmiStdAsia: "アジア太平洋基準（正常 18.5〜22.9）",
+        bmiStdWho: "WHO国際基準（正常 18.5〜24.9）",
+        initialModalTitle: "開始基準体重の設定",
+        initialModalDesc: "空欄にすると最も古い体重記録が自動的に開始体重として適用されます。",
+        customInitialLabel: "手動設定体重 (kg)",
+        useFirstRecord: "初回記録を自動使用",
+        goalModalAddTitle: "新しい目標を追加",
+        goalModalEditTitle: "目標を編集",
+        goalNameLabel: "目標名",
+        goalNamePlaceholder: "例：第1目標",
+        defaultGoalTitle: "第{n}目標",
+        targetWeightKgLabel: "目標体重 (kg)",
+        targetDateLabel: "目標日",
+        editEntryTitle: "体重記録を編集",
+        cancel: "キャンセル",
+        save: "保存",
+        close: "閉じる",
+        confirmDelete: "削除",
+        confirmDeleteEntryTitle: "記録を削除",
+        confirmDeleteEntryMsg: "{date}（{weight} kg）の記録を削除しますか？",
+        confirmDeleteGoalTitle: "目標を削除",
+        confirmDeleteGoalMsg: "目標「{name}」を削除しますか？",
+        confirmClearAllTitle: "全データの初期化",
+        confirmClearAllMsg: "すべての体重記録・目標・身長設定が削除されます。元に戻せません。",
+        firebaseModalTitle: "Firebase Googleログインと同期設定",
+        firebaseModalIntro: "現在はブラウザのローカル保存モードで動作しています。スマホとPCで同期するにはFirebaseを接続してください。",
+        firebaseSteps: [
+          "Firebaseコンソールでプロジェクトを作成し、AuthenticationでGoogleログインを有効にします。",
+          "承認済みドメインに公開URL（github.io / netlify.app等）を追加します。",
+          "Firestore Databaseを作成し、firebaseConfig JSONを下に貼り付けるかindex.html先頭に記入します。"
+        ],
+        firebaseConfigLabel: "firebaseConfig JSONを貼り付け",
+        resetFirebaseConfig: "接続解除",
+        connectFirebase: "保存して接続",
+        toastSaved: "体重を記録しました。",
+        toastUpdated: "記録を更新しました。",
+        toastDeleted: "記録を削除しました。",
+        toastHeightSaved: "身長とBMI基準を保存しました。",
+        toastInitialSaved: "開始基準体重を更新しました。",
+        toastGoalSaved: "目標を保存しました。",
+        toastGoalDeleted: "目標を削除しました。",
+        toastBadgeUnlocked: "メダリオン獲得：{name}",
+        toastExportDone: "バックアップファイルを保存しました。",
+        toastHtmlDone: "単一ファイル index.html を保存しました。",
+        toastImportDone: "{n}件の記録を読み込みました。",
+        toastImportErr: "ファイル形式を確認してください（JSON / CSV）。",
+        toastSampleLoaded: "14日分のサンプルデータを読み込みました。",
+        toastCleared: "すべてのデータを初期化しました。",
+        toastFirebaseConnected: "Firebaseに接続しました。Googleでログインできます。",
+        toastFirebaseInvalid: "有効なfirebaseConfig JSONではありません。",
+        toastFirebaseDisconnected: "Firebase接続を解除しローカルモードに戻りました。",
+        toastSignInSuccess: "{name}としてログインし同期を開始しました。",
+        toastSignOutSuccess: "ログアウトしました。",
+        toastAuthError: "ログインエラー：{msg}",
+        invalidWeight: "20〜350 kgの範囲で正しい数値を入力してください。"
+      },
+      zh: {
+        brandName: "DAVID",
+        pageTitle: "DAVID — 古典体重与体态雕刻记录",
+        studioKicker: "FIRENZE · PROPORTIO CORPORIS",
+        languageLabel: "选择语言",
+        googleSignIn: "使用 Google 登录",
+        signInShort: "登录",
+        signOut: "退出",
+        dashboardHeading: "于大理石中雕琢本真的均衡",
+        davidQuote: "“我在大理石中看见了天使，于是我不断雕刻，直至将他释放。” — 米开朗基罗",
+        kpiCurrentWeight: "当前体重",
+        kpiWeeklyAvg: "近7日均重",
+        kpiBmi: "身体质量指数 (BMI)",
+        kpiGoalProgress: "目标达成率",
+        setHeight: "设置身高",
+        editHeight: "修改身高",
+        noRecordsYet: "暂无记录",
+        vsInitial: "较初始",
+        sameAsInitial: "与初始体重持平",
+        entriesCount: "{n} 条记录",
+        vsLastWeek: "较上周均重 {delta}",
+        noPrevWeek: "暂无上周对比数据",
+        noThisWeek: "近7日暂无记录",
+        heightNotSet: "输入身高后自动计算",
+        heightInfo: "身高 {h} cm · {std}",
+        stdAsiaShort: "亚太标准",
+        stdWhoShort: "WHO标准",
+        bmiUnder: "偏瘦",
+        bmiNormal: "正常",
+        bmiOver: "超重",
+        bmiObese: "肥胖",
+        noGoalSet: "添加阶段目标",
+        targetShort: "目标 {w} kg",
+        dDayLeft: "剩 {d} 天",
+        dDayToday: "目标日",
+        dDayOver: "已超 {d} 天",
+        quickEntryTitle: "记录体重",
+        quickEntrySub: "已自动填入当前日期与时间",
+        weightKgLabel: "体重 (kg)",
+        dateTimeLabel: "测量日期与时间",
+        setNow: "当前时间",
+        memoLabel: "简短备注（可选）",
+        memoPlaceholder: "例如：晨起空腹测量",
+        memoPresets: ["空腹", "运动后", "早餐后", "晚餐后", "睡前"],
+        saveRecord: "保存记录",
+        chartTitle: "体重变化趋势",
+        chartRangeSub: "正在显示 {count} 条记录",
+        period7d: "1周",
+        period30d: "1个月",
+        period90d: "3个月",
+        periodAll: "全部",
+        legendWeight: "体重曲线",
+        legendInitial: "初始基准 ({w} kg)",
+        legendTarget: "目标体重 ({w} kg)",
+        chartEmptyNoData: "记录第一笔体重后，比例趋势曲线将镌刻于此。",
+        chartEmptyPeriod: "所选时间段内暂无记录。",
+        goalSectionTitle: "雕刻旅程与目标管理",
+        goalSectionSub: "设置初始原石体重与分阶段目标，清晰掌握达成进度",
+        addGoal: "添加目标",
+        initialWeight: "初始体重",
+        currentWeightShort: "当前体重",
+        targetWeight: "目标体重",
+        autoBaselineTag: "自动取首条记录",
+        customBaselineTag: "自定义基准",
+        baselineDescAuto: "初始体重：自动采用最早记录（{w} kg）",
+        baselineDescCustom: "初始体重：已使用自定义基准（{w} kg）",
+        baselineDescEmpty: "记录首条体重或手动设定初始基准体重。",
+        editInitialWeight: "修改初始体重",
+        remainingToLose: "距目标还需减重 {kg} kg",
+        remainingToGain: "距目标还需增重 {kg} kg",
+        goalAchievedText: "已达成目标（超出 {kg} kg）",
+        goalExactAchieved: "已精准到达目标体重",
+        goalSetPrompt: "添加目标后将显示进度条。",
+        goalEmptyDesc: "暂未设定目标，添加一个第一阶段目标体重与日期吧。",
+        edit: "编辑",
+        delete: "删除",
+        badgesTitle: "大卫雕塑家徽章",
+        badgesSub: "日复一日的克制与雕琢，终将成就卡拉拉大理石般的经典体态",
+        badgeUnlocked: "已获得",
+        badgeLocked: "未解锁",
+        badges: {
+          first_record: { name: "初落第一凿", desc: "完成首笔体重记录" },
+          streak_3: { name: "石匠韵律", desc: "连续 3 天记录体重" },
+          streak_7: { name: "卡拉拉基石", desc: "连续 7 天记录体重" },
+          delta_1kg: { name: "初琢原石", desc: "朝目标方向较初始变化 1 kg" },
+          delta_3kg: { name: "轮廓初现", desc: "朝目标方向较初始变化 3 kg" },
+          goal_50: { name: "黄金比例之半", desc: "当前目标达成率突破 50%" },
+          goal_100: { name: "大卫落成", desc: "当前目标体重 100% 达成" },
+          healthy_bmi: { name: "古典均衡", desc: "BMI 指数进入并保持在正常范围" }
+        },
+        badgeProgressDays: "{cur} / {max} 天",
+        badgeProgressKg: "{cur} / {max} kg",
+        badgeProgressPct: "{cur}% / {max}%",
+        badgeNeedHeight: "请先设置身高",
+        badgeBmiCurrent: "当前 BMI {bmi}",
+        historyTitle: "体重历史记录",
+        historyCountSub: "共 {n} 条记录",
+        searchPlaceholder: "搜索日期或备注...",
+        exportJson: "导出 JSON",
+        exportCsv: "导出 CSV",
+        importData: "导入数据",
+        downloadHtml: "保存 HTML",
+        colDateTime: "日期时间",
+        colWeight: "体重",
+        colDelta: "较上次",
+        colBmi: "BMI",
+        colMemo: "备注",
+        colActions: "操作",
+        historyEmptyFirst: "暂无体重记录，请在上方记录您的第一笔数据。",
+        historyEmptySearch: "未找到匹配的记录。",
+        logFirstEntry: "记录第一笔体重",
+        loadSampleData: "加载示例数据预览",
+        storageLocalNote: "本地模式 · 数据安全保存在当前浏览器中",
+        storageCloudNote: "云端同步已开启 · {email}",
+        firebaseGuideLink: "Firebase 云端同步配置指南",
+        clearAllData: "清空全部数据",
+        heightModalTitle: "身高与 BMI 标准设置",
+        heightCmLabel: "身高 (cm)",
+        bmiStandardLabel: "BMI 判定标准",
+        bmiStdAsia: "亚太标准（正常 18.5 ~ 22.9）",
+        bmiStdWho: "WHO 国际标准（正常 18.5 ~ 24.9）",
+        initialModalTitle: "初始基准体重设置",
+        initialModalDesc: "留空时将自动使用最早的一笔体重记录作为初始基准体重。",
+        customInitialLabel: "自定义基准体重 (kg)",
+        useFirstRecord: "恢复使用首条记录",
+        goalModalAddTitle: "添加新目标",
+        goalModalEditTitle: "编辑目标",
+        goalNameLabel: "目标名称",
+        goalNamePlaceholder: "例如：第一阶段目标",
+        defaultGoalTitle: "第 {n} 阶段目标",
+        targetWeightKgLabel: "目标体重 (kg)",
+        targetDateLabel: "目标日期",
+        editEntryTitle: "修改体重记录",
+        cancel: "取消",
+        save: "保存",
+        close: "关闭",
+        confirmDelete: "删除",
+        confirmDeleteEntryTitle: "删除记录",
+        confirmDeleteEntryMsg: "确定删除 {date}（{weight} kg）的记录吗？",
+        confirmDeleteGoalTitle: "删除目标",
+        confirmDeleteGoalMsg: "确定删除目标“{name}”吗？",
+        confirmClearAllTitle: "清空全部数据",
+        confirmClearAllMsg: "所有体重记录、目标和身高设置将被永久清除，无法恢复。",
+        firebaseModalTitle: "Firebase Google 登录与云端同步",
+        firebaseModalIntro: "当前运行在浏览器本地存储模式。如需在手机与电脑之间实时同步，请连接 Firebase 项目。",
+        firebaseSteps: [
+          "在 Firebase 控制台创建项目，并在 Authentication 中启用 Google 登录。",
+          "在已授权域名中添加您的部署域名（如 github.io 或 netlify.app）。",
+          "启用 Firestore Database，将 firebaseConfig JSON 粘贴到下方或直接写入 index.html 顶部。"
+        ],
+        firebaseConfigLabel: "粘贴 firebaseConfig JSON（立即连接或写入 index.html）",
+        resetFirebaseConfig: "断开连接",
+        connectFirebase: "保存并连接",
+        toastSaved: "体重记录已保存。",
+        toastUpdated: "记录已更新。",
+        toastDeleted: "记录已删除。",
+        toastHeightSaved: "身高与 BMI 标准已保存。",
+        toastInitialSaved: "初始基准体重已更新。",
+        toastGoalSaved: "目标已保存。",
+        toastGoalDeleted: "目标已删除。",
+        toastBadgeUnlocked: "解锁新徽章：{name}",
+        toastExportDone: "备份文件已开始下载。",
+        toastHtmlDone: "已保存可直接部署的单文件 index.html。",
+        toastImportDone: "成功导入 {n} 条记录。",
+        toastImportErr: "无法解析文件，请上传有效的 JSON 或 CSV。",
+        toastSampleLoaded: "已加载近 14 天示例数据。",
+        toastCleared: "已清空全部数据。",
+        toastFirebaseConnected: "Firebase 已连接，现在可以使用 Google 登录。",
+        toastFirebaseInvalid: "firebaseConfig JSON 无效（需包含 apiKey 与 projectId）。",
+        toastFirebaseDisconnected: "已断开 Firebase 连接并切回本地模式。",
+        toastSignInSuccess: "已作为 {name} 登录并同步云端数据。",
+        toastSignOutSuccess: "已退出登录，切换为本地模式。",
+        toastAuthError: "登录失败：{msg}",
+        invalidWeight: "请输入 20 至 350 kg 之间的有效体重。"
+      }
+    };
+
+    const LOCALE_MAP = { ko: "ko-KR", en: "en-US", ja: "ja-JP", zh: "zh-CN" };
+
+    /* =====================================================================
+       2. Application State & Storage Keys (Preserves Prior Saved Data)
+    ===================================================================== */
+    const STORAGE_KEYS = {
+      LANG: "dalhangari_lang_v1",
+      THEME: "dalhangari_theme_v1",
+      DATA: "dalhangari_data_v1",
+      FB_CONFIG: "dalhangari_firebase_cfg_v1"
+    };
+
+    const state = {
+      lang: "ko",
+      theme: "light",
+      period: "30d",
+      searchQuery: "",
+      records: [],
+      goals: [],
+      profile: {
+        heightCm: null,
+        customInitialWeight: null,
+        bmiStandard: "asia",
+        activeGoalId: null
+      },
+      unlockedBadges: new Set(),
+      chartInstance: null,
+      confirmAction: null,
+      fb: {
+        configured: false,
+        ready: false,
+        user: null,
+        modules: null,
+        app: null,
+        auth: null,
+        db: null
+      }
+    };
+
+    /* =====================================================================
+       3. Helpers
+    ===================================================================== */
+    function t(key, vars = {}) {
+      const dict = I18N[state.lang] || I18N.ko;
+      let val = key.split(".").reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), dict);
+      if (val === undefined) {
+        val = key.split(".").reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : key), I18N.ko);
+      }
+      if (typeof val !== "string") return val;
+      return val.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : ""));
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function genId(prefix = "id") {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function toLocalDatetimeInputValue(date = new Date()) {
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function toLocalDateStr(date) {
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    }
+
+    function parseLocalDatetimeValue(str) {
+      if (!str) return Date.now();
+      const d = new Date(str);
+      return Number.isNaN(d.getTime()) ? Date.now() : d.getTime();
+    }
+
+    function formatLiveClock(date = new Date()) {
+      const locale = LOCALE_MAP[state.lang] || "ko-KR";
+      const pad = (n) => String(n).padStart(2, "0");
+      const timeStr = `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+      if (state.lang === "ko") {
+        const wd = new Intl.DateTimeFormat("ko-KR", { weekday: "long" }).format(date);
+        return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 ${wd} ${timeStr}`;
+      }
+      if (state.lang === "ja") {
+        const wd = new Intl.DateTimeFormat("ja-JP", { weekday: "short" }).format(date);
+        return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日(${wd}) ${timeStr}`;
+      }
+      if (state.lang === "zh") {
+        const wd = new Intl.DateTimeFormat("zh-CN", { weekday: "long" }).format(date);
+        return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日 ${wd} ${timeStr}`;
+      }
+      const datePart = new Intl.DateTimeFormat(locale, {
+        weekday: "long",
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+      }).format(date);
+      return `${datePart} · ${timeStr}`;
+    }
+
+    function formatDateTimeDisplay(ts) {
+      const d = new Date(ts);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function formatShortDate(ts) {
+      const d = new Date(ts);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${pad(d.getMonth() + 1)}/${pad(d.getDate())}`;
+    }
+
+    function formatSignedKg(diff) {
+      const abs = Math.abs(diff).toFixed(1);
+      if (Math.abs(diff) < 0.05) return "0.0 kg";
+      return `${diff > 0 ? "+" : "-"}${abs} kg`;
+    }
+
+    function getChronologicalRecords() {
+      return [...state.records].sort((a, b) => a.timestamp - b.timestamp);
+    }
+
+    function getInitialWeightInfo() {
+      const sorted = getChronologicalRecords();
+      if (typeof state.profile.customInitialWeight === "number" && state.profile.customInitialWeight > 0) {
+        return { weight: state.profile.customInitialWeight, isCustom: true, date: null };
+      }
+      if (sorted.length > 0) {
+        return { weight: sorted[0].weight, isCustom: false, date: sorted[0].timestamp };
+      }
+      return { weight: null, isCustom: false, date: null };
+    }
+
+    function getActiveGoal() {
+      if (!state.goals.length) return null;
+      const found = state.goals.find((g) => g.id === state.profile.activeGoalId);
+      return found || state.goals[0];
+    }
+
+    function calcBmi(weightKg, heightCm) {
+      if (!weightKg || !heightCm || heightCm <= 0) return null;
+      const hm = heightCm / 100;
+      return weightKg / (hm * hm);
+    }
+
+    function classifyBmi(bmi) {
+      if (bmi === null) return null;
+      const isAsia = state.profile.bmiStandard !== "who";
+      if (bmi < 18.5) return { code: "under", cls: "bmi-under", label: t("bmiUnder"), isNormal: false };
+      if (isAsia) {
+        if (bmi < 23.0) return { code: "normal", cls: "bmi-normal", label: t("bmiNormal"), isNormal: true };
+        if (bmi < 25.0) return { code: "over", cls: "bmi-over", label: t("bmiOver"), isNormal: false };
+        return { code: "obese", cls: "bmi-obese", label: t("bmiObese"), isNormal: false };
+      } else {
+        if (bmi < 25.0) return { code: "normal", cls: "bmi-normal", label: t("bmiNormal"), isNormal: true };
+        if (bmi < 30.0) return { code: "over", cls: "bmi-over", label: t("bmiOver"), isNormal: false };
+        return { code: "obese", cls: "bmi-obese", label: t("bmiObese"), isNormal: false };
+      }
+    }
+
+    function calcGoalProgress(initialW, currentW, targetW) {
+      if (initialW === null || currentW === null || targetW === null) return null;
+      const totalDiff = initialW - targetW;
+      const isGainGoal = targetW > initialW;
+      if (Math.abs(totalDiff) < 0.01) {
+        const achieved = Math.abs(currentW - targetW) < 0.05;
+        return {
+          pct: achieved ? 100 : 0,
+          clampedPct: achieved ? 100 : 0,
+          remaining: Math.abs(currentW - targetW),
+          isGainGoal,
+          achieved
+        };
+      }
+      const rawPct = ((initialW - currentW) / totalDiff) * 100;
+      const remainingSigned = isGainGoal ? (targetW - currentW) : (currentW - targetW);
+      return {
+        pct: rawPct,
+        clampedPct: Math.max(0, Math.min(100, rawPct)),
+        remaining: remainingSigned,
+        isGainGoal,
+        achieved: rawPct >= 100
+      };
+    }
+
+    function calcDayDiffFromToday(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      if (!y || !m || !d) return null;
+      const target = new Date(y, m - 1, d);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return Math.round((target.getTime() - today.getTime()) / 86400000);
+    }
+
+    function calcWeeklyStats() {
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const dayMs = 86400000;
+      const thisWeekStart = todayStart - 6 * dayMs;
+      const thisWeekEnd = todayStart + dayMs - 1;
+      const prevWeekStart = todayStart - 13 * dayMs;
+      const prevWeekEnd = thisWeekStart - 1;
+
+      const curEntries = state.records.filter((r) => r.timestamp >= thisWeekStart && r.timestamp <= thisWeekEnd);
+      const prevEntries = state.records.filter((r) => r.timestamp >= prevWeekStart && r.timestamp <= prevWeekEnd);
+
+      const curAvg = curEntries.length
+        ? curEntries.reduce((s, r) => s + r.weight, 0) / curEntries.length
+        : null;
+      const prevAvg = prevEntries.length
+        ? prevEntries.reduce((s, r) => s + r.weight, 0) / prevEntries.length
+        : null;
+
+      return {
+        curAvg,
+        curCount: curEntries.length,
+        prevAvg,
+        delta: curAvg !== null && prevAvg !== null ? curAvg - prevAvg : null
+      };
+    }
+
+    function calcStreaks() {
+      if (!state.records.length) return { current: 0, max: 0 };
+      const uniqueDays = Array.from(new Set(state.records.map((r) => toLocalDateStr(new Date(r.timestamp))))).sort();
+      let maxStreak = 1;
+      let run = 1;
+      for (let i = 1; i < uniqueDays.length; i++) {
+        const prev = new Date(uniqueDays[i - 1] + "T00:00:00");
+        const curr = new Date(uniqueDays[i] + "T00:00:00");
+        const diff = Math.round((curr - prev) / 86400000);
+        if (diff === 1) {
+          run += 1;
+          if (run > maxStreak) maxStreak = run;
+        } else {
+          run = 1;
+        }
+      }
+      return { current: run, max: maxStreak };
+    }
+
+    /* =====================================================================
+       4. Badge System (8 Classical Sculptor Medallions)
+    ===================================================================== */
+    const BADGE_DEFS = [
+      {
+        id: "first_record",
+        roman: "I",
+        tier: "slate",
+        // Sculptor's Chisel
+        svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4l4 4-9 9-5 1 1-5 9-9z"/><path d="M13.5 6.5l4 4"/></svg>`
+      },
+      {
+        id: "streak_3",
+        roman: "II",
+        tier: "slate",
+        // Classical Doric Flutes / Rhythm
+        svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 19h12M7 5h10M9 5v14M12 5v14M15 5v14"/></svg>`
+      },
+      {
+        id: "streak_7",
+        roman: "III",
+        tier: "bronze",
+        // Carrara Pedestal Column
+        svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20h14M6 17h12M8 17V8M16 17V8M12 17V8M5 8h14M6 5h12"/></svg>`
+      },
+      {
+        id: "delta_1kg",
+        roman: "IV",
+        tier: "slate",
+        // Carved Marble Block
+        svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 20 7.5 20 16.5 12 21 4 16.5 4 7.5 12 3"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>`
+      },
+      {
+        id: "delta_3kg",
+        roman: "V",
+        tier: "bronze",
+        // Sculptor's Calipers
+        svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.5" r="2"/><path d="M10.8 7.2L6.5 19.5M13.2 7.2l4.3 12.3"/><path d="M7.8 14.5h8.4"/></svg>`
+      },
+      {
+        id: "goal_50",
+        roman: "VI",
+        tier: "slate",
+        // Golden Ratio Spiral / Proportion
+        svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12"/><path d="M14 6v12M14 13h6"/><path d="M4 18A10 10 0 0 1 14 8"/></svg>`
+      },
+      {
+        id: "goal_100",
+        roman: "VII",
+        tier: "bronze",
+        // Renaissance Laurel Crown
+        svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18c-2.5-2.5-3-7 0-11"/><path d="M17 18c2.5-2.5 3-7 0-11"/><path d="M8.5 19.5h7"/><path d="M12 7l1.2 2.4 2.6.4-1.9 1.8.5 2.6L12 13l-2.4 1.2.5-2.6-1.9-1.8 2.6-.4L12 7z"/></svg>`
+      },
+      {
+        id: "healthy_bmi",
+        roman: "VIII",
+        tier: "slate",
+        // Vitruvian Circle & Square Balance
+        svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><rect x="6.5" y="6.5" width="11" height="11"/><path d="M12 4v16M4 12h16" opacity="0.5"/></svg>`
+      }
+    ];
+
+    function evaluateBadges() {
+      const sorted = getChronologicalRecords();
+      const latest = sorted.length ? sorted[sorted.length - 1] : null;
+      const initialInfo = getInitialWeightInfo();
+      const activeGoal = getActiveGoal();
+      const streaks = calcStreaks();
+
+      const isGainGoal = activeGoal && initialInfo.weight !== null && activeGoal.targetWeight > initialInfo.weight;
+      let bestChange = 0;
+      if (initialInfo.weight !== null && sorted.length) {
+        for (const r of sorted) {
+          const ch = isGainGoal ? (r.weight - initialInfo.weight) : (initialInfo.weight - r.weight);
+          if (ch > bestChange) bestChange = ch;
+        }
+      }
+
+      const progress = (activeGoal && latest && initialInfo.weight !== null)
+        ? calcGoalProgress(initialInfo.weight, latest.weight, activeGoal.targetWeight)
+        : null;
+      const pctVal = progress ? Math.max(0, progress.pct) : 0;
+
+      const latestBmi = latest ? calcBmi(latest.weight, state.profile.heightCm) : null;
+      const bmiClass = classifyBmi(latestBmi);
+
+      return BADGE_DEFS.map((b) => {
+        let unlocked = false;
+        let progressText = "";
+
+        switch (b.id) {
+          case "first_record":
+            unlocked = sorted.length >= 1;
+            progressText = unlocked ? t("badgeUnlocked") : `0 / 1`;
+            break;
+          case "streak_3":
+            unlocked = streaks.max >= 3;
+            progressText = unlocked ? t("badgeUnlocked") : t("badgeProgressDays", { cur: streaks.max, max: 3 });
+            break;
+          case "streak_7":
+            unlocked = streaks.max >= 7;
+            progressText = unlocked ? t("badgeUnlocked") : t("badgeProgressDays", { cur: streaks.max, max: 7 });
+            break;
+          case "delta_1kg":
+            unlocked = bestChange >= 1.0 - 1e-6;
+            progressText = unlocked ? t("badgeUnlocked") : t("badgeProgressKg", { cur: Math.max(0, bestChange).toFixed(1), max: "1.0" });
+            break;
+          case "delta_3kg":
+            unlocked = bestChange >= 3.0 - 1e-6;
+            progressText = unlocked ? t("badgeUnlocked") : t("badgeProgressKg", { cur: Math.max(0, bestChange).toFixed(1), max: "3.0" });
+            break;
+          case "goal_50":
+            unlocked = pctVal >= 50;
+            progressText = unlocked ? t("badgeUnlocked") : t("badgeProgressPct", { cur: Math.round(pctVal), max: 50 });
+            break;
+          case "goal_100":
+            unlocked = pctVal >= 100;
+            progressText = unlocked ? t("badgeUnlocked") : t("badgeProgressPct", { cur: Math.round(pctVal), max: 100 });
+            break;
+          case "healthy_bmi":
+            unlocked = Boolean(bmiClass && bmiClass.isNormal);
+            if (unlocked) {
+              progressText = t("badgeUnlocked");
+            } else if (!state.profile.heightCm) {
+              progressText = t("badgeNeedHeight");
+            } else if (latestBmi !== null) {
+              progressText = t("badgeBmiCurrent", { bmi: latestBmi.toFixed(1) });
+            } else {
+              progressText = t("badgeLocked");
+            }
+            break;
+        }
+        return { ...b, unlocked, progressText };
+      });
+    }
+
+    function checkNewBadgeToasts(suppress = false) {
+      const evaluated = evaluateBadges();
+      const nowUnlocked = new Set(evaluated.filter((b) => b.unlocked).map((b) => b.id));
+      if (!suppress) {
+        for (const b of evaluated) {
+          if (b.unlocked && !state.unlockedBadges.has(b.id)) {
+            showToast(t("toastBadgeUnlocked", { name: t(`badges.${b.id}.name`) }), "badge");
+          }
+        }
+      }
+      state.unlockedBadges = nowUnlocked;
+    }
+
+    /* =====================================================================
+       5. Local Persistence & Firebase Modular SDK v10+ Sync
+    ===================================================================== */
+    function loadLocalData() {
+      try {
+        const savedLang = localStorage.getItem(STORAGE_KEYS.LANG);
+        if (savedLang && I18N[savedLang]) state.lang = savedLang;
+
+        const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+        if (savedTheme === "dark" || savedTheme === "light") {
+          state.theme = savedTheme;
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          state.theme = "dark";
+        }
+
+        const raw = localStorage.getItem(STORAGE_KEYS.DATA);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.records)) state.records = parsed.records;
+          if (Array.isArray(parsed.goals)) state.goals = parsed.goals;
+          if (parsed.profile && typeof parsed.profile === "object") {
+            state.profile = { ...state.profile, ...parsed.profile };
+          }
+        }
+      } catch (err) {
+        console.warn("Local data load warning:", err);
+      }
+    }
+
+    function saveLocalData() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.DATA, JSON.stringify({
+          records: state.records,
+          goals: state.goals,
+          profile: state.profile
+        }));
+      } catch (err) {
+        console.warn("Local data save warning:", err);
+      }
+    }
+
+    function getEffectiveFirebaseConfig() {
+      if (DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) {
+        return DEFAULT_FIREBASE_CONFIG;
+      }
+      try {
+        const stored = localStorage.getItem(STORAGE_KEYS.FB_CONFIG);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    async function initFirebaseIfConfigured() {
+      const cfg = getEffectiveFirebaseConfig();
+      state.fb.configured = Boolean(cfg);
+      if (!cfg) {
+        state.fb.ready = false;
+        renderAuthArea();
+        renderFooterMode();
+        return false;
+      }
+
+      try {
+        const base = `https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}`;
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import(/* @vite-ignore */ `${base}/firebase-app.js`),
+          import(/* @vite-ignore */ `${base}/firebase-auth.js`),
+          import(/* @vite-ignore */ `${base}/firebase-firestore.js`)
+        ]);
+
+        const existingApps = appMod.getApps();
+        const app = existingApps.length ? existingApps[0] : appMod.initializeApp(cfg);
+        const auth = authMod.getAuth(app);
+        const db = fsMod.getFirestore(app);
+
+        state.fb.modules = { appMod, authMod, fsMod };
+        state.fb.app = app;
+        state.fb.auth = auth;
+        state.fb.db = db;
+        state.fb.ready = true;
+
+        authMod.onAuthStateChanged(auth, async (user) => {
+          state.fb.user = user || null;
+          renderAuthArea();
+          renderFooterMode();
+          if (user) {
+            await syncFromFirestore(user.uid);
+          } else {
+            loadLocalData();
+            checkNewBadgeToasts(true);
+            renderAll();
+          }
+        });
+
+        renderAuthArea();
+        renderFooterMode();
+        return true;
+      } catch (err) {
+        console.warn("Firebase init fallback to localStorage:", err);
+        state.fb.ready = false;
+        renderAuthArea();
+        renderFooterMode();
+        return false;
+      }
+    }
+
+    async function syncFromFirestore(uid) {
+      if (!state.fb.ready || !state.fb.db) return;
+      const { fsMod } = state.fb.modules;
+      const db = state.fb.db;
+      try {
+        const [weightsSnap, goalsSnap, profileSnap] = await Promise.all([
+          fsMod.getDocs(fsMod.collection(db, "users", uid, "weights")),
+          fsMod.getDocs(fsMod.collection(db, "users", uid, "goals")),
+          fsMod.getDoc(fsMod.doc(db, "users", uid, "profile", "settings"))
+        ]);
+
+        const cloudRecords = [];
+        weightsSnap.forEach((docSnap) => {
+          const d = docSnap.data();
+          if (typeof d.weight === "number" && typeof d.timestamp === "number") {
+            cloudRecords.push({ id: docSnap.id, weight: d.weight, timestamp: d.timestamp, memo: d.memo || "" });
+          }
+        });
+
+        const cloudGoals = [];
+        goalsSnap.forEach((docSnap) => {
+          const d = docSnap.data();
+          if (typeof d.targetWeight === "number" && d.targetDate) {
+            cloudGoals.push({
+              id: docSnap.id,
+              title: d.title || "",
+              targetWeight: d.targetWeight,
+              targetDate: d.targetDate,
+              createdAt: d.createdAt || Date.now()
+            });
+          }
+        });
+
+        const hasCloudData = cloudRecords.length > 0 || cloudGoals.length > 0 || profileSnap.exists();
+        const hasLocalData = state.records.length > 0 || state.goals.length > 0 || state.profile.heightCm !== null;
+
+        if (!hasCloudData && hasLocalData) {
+          await pushAllLocalToFirestore(uid);
+        } else {
+          state.records = cloudRecords;
+          state.goals = cloudGoals;
+          if (profileSnap.exists()) {
+            const p = profileSnap.data();
+            state.profile = {
+              heightCm: typeof p.heightCm === "number" ? p.heightCm : null,
+              customInitialWeight: typeof p.customInitialWeight === "number" ? p.customInitialWeight : null,
+              bmiStandard: p.bmiStandard === "who" ? "who" : "asia",
+              activeGoalId: p.activeGoalId || null
+            };
+          }
+          saveLocalData();
+        }
+        checkNewBadgeToasts(true);
+        renderAll();
+      } catch (err) {
+        console.warn("Firestore sync error (continuing with local cache):", err);
+      }
+    }
+
+    async function pushAllLocalToFirestore(uid) {
+      if (!state.fb.ready || !state.fb.db) return;
+      const { fsMod } = state.fb.modules;
+      const db = state.fb.db;
+      const ops = [];
+      for (const r of state.records) {
+        ops.push(fsMod.setDoc(fsMod.doc(db, "users", uid, "weights", r.id), {
+          weight: r.weight,
+          timestamp: r.timestamp,
+          memo: r.memo || "",
+          updatedAt: Date.now()
+        }));
+      }
+      for (const g of state.goals) {
+        ops.push(fsMod.setDoc(fsMod.doc(db, "users", uid, "goals", g.id), {
+          title: g.title,
+          targetWeight: g.targetWeight,
+          targetDate: g.targetDate,
+          createdAt: g.createdAt || Date.now()
+        }));
+      }
+      ops.push(fsMod.setDoc(fsMod.doc(db, "users", uid, "profile", "settings"), {
+        ...state.profile,
+        updatedAt: Date.now()
+      }));
+      await Promise.all(ops);
+    }
+
+    async function cloudSaveWeight(record) {
+      if (!state.fb.ready || !state.fb.user) return;
+      const { fsMod } = state.fb.modules;
+      try {
+        await fsMod.setDoc(fsMod.doc(state.fb.db, "users", state.fb.user.uid, "weights", record.id), {
+          weight: record.weight,
+          timestamp: record.timestamp,
+          memo: record.memo || "",
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        console.warn("Cloud weight save warning:", err);
+      }
+    }
+
+    async function cloudDeleteWeight(id) {
+      if (!state.fb.ready || !state.fb.user) return;
+      const { fsMod } = state.fb.modules;
+      try {
+        await fsMod.deleteDoc(fsMod.doc(state.fb.db, "users", state.fb.user.uid, "weights", id));
+      } catch (err) {
+        console.warn("Cloud weight delete warning:", err);
+      }
+    }
+
+    async function cloudSaveGoal(goal) {
+      if (!state.fb.ready || !state.fb.user) return;
+      const { fsMod } = state.fb.modules;
+      try {
+        await fsMod.setDoc(fsMod.doc(state.fb.db, "users", state.fb.user.uid, "goals", goal.id), {
+          title: goal.title,
+          targetWeight: goal.targetWeight,
+          targetDate: goal.targetDate,
+          createdAt: goal.createdAt || Date.now()
+        });
+      } catch (err) {
+        console.warn("Cloud goal save warning:", err);
+      }
+    }
+
+    async function cloudDeleteGoal(id) {
+      if (!state.fb.ready || !state.fb.user) return;
+      const { fsMod } = state.fb.modules;
+      try {
+        await fsMod.deleteDoc(fsMod.doc(state.fb.db, "users", state.fb.user.uid, "goals", id));
+      } catch (err) {
+        console.warn("Cloud goal delete warning:", err);
+      }
+    }
+
+    async function cloudSaveProfile() {
+      if (!state.fb.ready || !state.fb.user) return;
+      const { fsMod } = state.fb.modules;
+      try {
+        await fsMod.setDoc(fsMod.doc(state.fb.db, "users", state.fb.user.uid, "profile", "settings"), {
+          ...state.profile,
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        console.warn("Cloud profile save warning:", err);
+      }
+    }
+
+    async function handleGoogleLoginClick() {
+      if (!state.fb.configured || !state.fb.ready) {
+        openFirebaseModal();
+        return;
+      }
+      try {
+        const { authMod } = state.fb.modules;
+        const provider = new authMod.GoogleAuthProvider();
+        const res = await authMod.signInWithPopup(state.fb.auth, provider);
+        showToast(t("toastSignInSuccess", { name: res.user.displayName || res.user.email || "User" }));
+      } catch (err) {
+        if (err && err.code !== "auth/popup-closed-by-user") {
+          showToast(t("toastAuthError", { msg: err.message || err.code || "Unknown" }));
+        }
+      }
+    }
+
+    async function handleGoogleSignOut() {
+      if (!state.fb.ready || !state.fb.auth) return;
+      try {
+        await state.fb.modules.authMod.signOut(state.fb.auth);
+        showToast(t("toastSignOutSuccess"));
+      } catch (err) {
+        showToast(t("toastAuthError", { msg: err.message || "Error" }));
+      }
+    }
+
+    /* =====================================================================
+       6. UI Rendering
+    ===================================================================== */
+    function applyTheme() {
+      const root = document.documentElement;
+      const isDark = state.theme === "dark";
+      root.classList.toggle("dark", isDark);
+      document.getElementById("theme-icon-sun").style.display = isDark ? "block" : "none";
+      document.getElementById("theme-icon-moon").style.display = isDark ? "none" : "block";
+      const metaTheme = document.getElementById("meta-theme-color");
+      if (metaTheme) metaTheme.setAttribute("content", isDark ? "#121315" : "#F4F2EE");
+    }
+
+    function applyStaticI18n() {
+      document.documentElement.lang = state.lang;
+      document.title = t("pageTitle");
+      document.getElementById("lang-select").value = state.lang;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        const translated = t(key);
+        if (typeof translated === "string") el.textContent = translated;
+      });
+
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        const translated = t(key);
+        if (typeof translated === "string") el.setAttribute("placeholder", translated);
+      });
+
+      renderMemoPresets();
+      renderFirebaseGuideSteps();
+    }
+
+    function renderMemoPresets() {
+      const container = document.getElementById("memo-presets");
+      const currentVal = document.getElementById("input-memo").value.trim();
+      const presets = t("memoPresets") || [];
+      container.innerHTML = presets.map((label) => {
+        const isActive = currentVal === label;
+        return `<button type="button" class="preset-btn ${isActive ? "active" : ""}" data-preset="${escapeHtml(label)}">${escapeHtml(label)}</button>`;
+      }).join("");
+    }
+
+    function renderFirebaseGuideSteps() {
+      const steps = t("firebaseSteps") || [];
+      const list = document.getElementById("firebase-guide-steps");
+      list.innerHTML = steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("");
+    }
+
+    function renderAuthArea() {
+      const container = document.getElementById("auth-area");
+      const user = state.fb.user;
+      if (user) {
+        const displayName = user.displayName || user.email || "User";
+        const initial = displayName.trim().charAt(0).toUpperCase();
+        const avatarHtml = user.photoURL
+          ? `<img src="${escapeHtml(user.photoURL)}" alt="${escapeHtml(displayName)}" class="user-avatar" referrerpolicy="no-referrer" />`
+          : `<span class="user-avatar">${escapeHtml(initial)}</span>`;
+
+        container.innerHTML = `
+          <div class="user-chip">
+            ${avatarHtml}
+            <span class="user-name" title="${escapeHtml(displayName)}">${escapeHtml(displayName)}</span>
+            <button type="button" id="google-signout-btn" class="signout-btn">${escapeHtml(t("signOut"))}</button>
+          </div>
+        `;
+        document.getElementById("google-signout-btn").addEventListener("click", handleGoogleSignOut);
+      } else {
+        container.innerHTML = `
+          <button type="button" id="google-login-btn" class="auth-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.09A12 12 0 0 0 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.29a7.21 7.21 0 0 1 0-4.58V6.62H1.29a12 12 0 0 0 0 10.76l3.99-3.09z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.62l3.99 3.09c.95-2.85 3.6-4.96 6.72-4.96z"/>
+            </svg>
+            <span class="auth-btn-label-full">${escapeHtml(t("googleSignIn"))}</span>
+            <span class="auth-btn-label-short">${escapeHtml(t("signInShort"))}</span>
+          </button>
+        `;
+        document.getElementById("google-login-btn").addEventListener("click", handleGoogleLoginClick);
+      }
+    }
+
+    function renderFooterMode() {
+      const note = document.getElementById("storage-mode-note");
+      if (state.fb.user) {
+        note.textContent = t("storageCloudNote", { email: state.fb.user.email || state.fb.user.displayName || "" });
+      } else {
+        note.textContent = t("storageLocalNote");
+      }
+    }
+
+    function renderKpis() {
+      const sorted = getChronologicalRecords();
+      const latest = sorted.length ? sorted[sorted.length - 1] : null;
+      const initialInfo = getInitialWeightInfo();
+      const activeGoal = getActiveGoal();
+
+      const curValEl = document.getElementById("kpi-current-val");
+      const curDateEl = document.getElementById("kpi-current-date");
+      const curDeltaEl = document.getElementById("kpi-current-delta");
+
+      if (latest) {
+        curValEl.textContent = latest.weight.toFixed(1);
+        curDateEl.textContent = formatShortDate(latest.timestamp);
+        if (initialInfo.weight !== null) {
+          const diff = latest.weight - initialInfo.weight;
+          if (Math.abs(diff) < 0.05) {
+            curDeltaEl.innerHTML = `<span class="delta-neutral">${escapeHtml(t("sameAsInitial"))}</span>`;
+          } else {
+            const isGainGoal = activeGoal && activeGoal.targetWeight > initialInfo.weight;
+            const favorable = isGainGoal ? diff > 0 : diff < 0;
+            curDeltaEl.innerHTML = `<span>${escapeHtml(t("vsInitial"))}</span> <span class="${favorable ? "delta-good" : "delta-up"}">${escapeHtml(formatSignedKg(diff))}</span>`;
+          }
+        } else {
+          curDeltaEl.textContent = "";
+        }
+      } else {
+        curValEl.textContent = "—";
+        curDateEl.textContent = "";
+        curDeltaEl.textContent = t("noRecordsYet");
+      }
+
+      const weekly = calcWeeklyStats();
+      const wkValEl = document.getElementById("kpi-weekly-val");
+      const wkCountEl = document.getElementById("kpi-weekly-count");
+      const wkDeltaEl = document.getElementById("kpi-weekly-delta");
+
+      if (weekly.curAvg !== null) {
+        wkValEl.textContent = weekly.curAvg.toFixed(1);
+        wkCountEl.textContent = t("entriesCount", { n: weekly.curCount });
+        if (weekly.delta !== null) {
+          const isGainGoal = activeGoal && initialInfo.weight !== null && activeGoal.targetWeight > initialInfo.weight;
+          const favorable = isGainGoal ? weekly.delta > 0 : weekly.delta < 0;
+          const cls = Math.abs(weekly.delta) < 0.05 ? "delta-neutral" : (favorable ? "delta-good" : "delta-up");
+          wkDeltaEl.innerHTML = `<span class="${cls}">${escapeHtml(t("vsLastWeek", { delta: formatSignedKg(weekly.delta) }))}</span>`;
+        } else {
+          wkDeltaEl.textContent = t("noPrevWeek");
+        }
+      } else {
+        wkValEl.textContent = "—";
+        wkCountEl.textContent = "";
+        wkDeltaEl.textContent = t("noThisWeek");
+      }
+
+      const bmiValEl = document.getElementById("kpi-bmi-val");
+      const bmiBadgeEl = document.getElementById("kpi-bmi-badge");
+      const bmiSubEl = document.getElementById("kpi-bmi-sub");
+      const bmiTrackEl = document.getElementById("bmi-scale-track");
+      const bmiMarkerEl = document.getElementById("bmi-scale-marker");
+      const heightBtn = document.getElementById("edit-height-btn");
+
+      heightBtn.textContent = state.profile.heightCm ? t("editHeight") : t("setHeight");
+      const stdShort = state.profile.bmiStandard === "who" ? t("stdWhoShort") : t("stdAsiaShort");
+
+      if (latest && state.profile.heightCm) {
+        const bmi = calcBmi(latest.weight, state.profile.heightCm);
+        const clsInfo = classifyBmi(bmi);
+        bmiValEl.textContent = bmi.toFixed(1);
+        bmiBadgeEl.style.display = "inline-block";
+        bmiBadgeEl.className = `bmi-status-label ${clsInfo.cls}`;
+        bmiBadgeEl.textContent = clsInfo.label;
+        bmiSubEl.textContent = t("heightInfo", { h: state.profile.heightCm.toFixed(1).replace(/\.0$/, ""), std: stdShort });
+        bmiTrackEl.style.display = "block";
+        const pos = Math.max(4, Math.min(96, ((bmi - 15) / 17) * 100));
+        bmiMarkerEl.style.left = `${pos}%`;
+      } else {
+        bmiValEl.textContent = "—";
+        bmiBadgeEl.style.display = "none";
+        bmiTrackEl.style.display = "none";
+        bmiSubEl.textContent = state.profile.heightCm
+          ? t("heightInfo", { h: state.profile.heightCm.toFixed(1).replace(/\.0$/, ""), std: stdShort })
+          : t("heightNotSet");
+      }
+
+      const pctEl = document.getElementById("kpi-goal-pct");
+      const ddayEl = document.getElementById("kpi-goal-dday");
+      const subEl = document.getElementById("kpi-goal-sub");
+      const arcEl = document.getElementById("kpi-ring-arc");
+      const circumference = 2 * Math.PI * 22;
+
+      if (activeGoal) {
+        const dayDiff = calcDayDiffFromToday(activeGoal.targetDate);
+        if (dayDiff === null) {
+          ddayEl.textContent = "";
+        } else if (dayDiff > 0) {
+          ddayEl.textContent = t("dDayLeft", { d: dayDiff });
+        } else if (dayDiff === 0) {
+          ddayEl.textContent = t("dDayToday");
+        } else {
+          ddayEl.textContent = t("dDayOver", { d: Math.abs(dayDiff) });
+        }
+
+        const prog = (latest && initialInfo.weight !== null)
+          ? calcGoalProgress(initialInfo.weight, latest.weight, activeGoal.targetWeight)
+          : null;
+
+        if (prog) {
+          const displayPct = Math.max(0, prog.pct);
+          pctEl.textContent = displayPct.toFixed(displayPct >= 100 ? 0 : 1);
+          arcEl.style.strokeDashoffset = String(circumference * (1 - prog.clampedPct / 100));
+          subEl.textContent = `${activeGoal.title ? activeGoal.title + " · " : ""}${t("targetShort", { w: activeGoal.targetWeight.toFixed(1) })}`;
+        } else {
+          pctEl.textContent = "0";
+          arcEl.style.strokeDashoffset = String(circumference);
+          subEl.textContent = t("targetShort", { w: activeGoal.targetWeight.toFixed(1) });
+        }
+      } else {
+        pctEl.textContent = "—";
+        ddayEl.textContent = "";
+        arcEl.style.strokeDashoffset = String(circumference);
+        subEl.textContent = t("noGoalSet");
+      }
+    }
+
+    function renderGoalSection() {
+      const sorted = getChronologicalRecords();
+      const latest = sorted.length ? sorted[sorted.length - 1] : null;
+      const initialInfo = getInitialWeightInfo();
+      const activeGoal = getActiveGoal();
+
+      document.getElementById("journey-initial-val").textContent = initialInfo.weight !== null ? `${initialInfo.weight.toFixed(1)} kg` : "—";
+      document.getElementById("journey-initial-sub").textContent = initialInfo.weight !== null
+        ? (initialInfo.isCustom ? t("customBaselineTag") : t("autoBaselineTag"))
+        : "";
+
+      document.getElementById("journey-current-val").textContent = latest ? `${latest.weight.toFixed(1)} kg` : "—";
+      document.getElementById("journey-current-sub").textContent = latest ? formatShortDate(latest.timestamp) : "";
+
+      document.getElementById("journey-target-val").textContent = activeGoal ? `${activeGoal.targetWeight.toFixed(1)} kg` : "—";
+      document.getElementById("journey-target-sub").textContent = activeGoal ? activeGoal.targetDate : "";
+
+      const progBar = document.getElementById("journey-progressbar");
+      const progFill = document.getElementById("journey-progress-fill");
+      const remText = document.getElementById("journey-remaining-text");
+      const pctText = document.getElementById("journey-pct-text");
+
+      if (activeGoal && latest && initialInfo.weight !== null) {
+        const prog = calcGoalProgress(initialInfo.weight, latest.weight, activeGoal.targetWeight);
+        progBar.setAttribute("aria-valuenow", String(Math.round(prog.clampedPct)));
+        progFill.style.width = `${prog.clampedPct}%`;
+        pctText.textContent = `${Math.max(0, prog.pct).toFixed(1)}%`;
+
+        if (prog.achieved) {
+          const extra = Math.abs(prog.remaining);
+          remText.textContent = extra < 0.05 ? t("goalExactAchieved") : t("goalAchievedText", { kg: extra.toFixed(1) });
+        } else {
+          const absRem = Math.abs(prog.remaining).toFixed(1);
+          remText.textContent = prog.isGainGoal
+            ? t("remainingToGain", { kg: absRem })
+            : t("remainingToLose", { kg: absRem });
+        }
+      } else {
+        progBar.setAttribute("aria-valuenow", "0");
+        progFill.style.width = "0%";
+        pctText.textContent = "";
+        remText.textContent = t("goalSetPrompt");
+      }
+
+      const baselineEl = document.getElementById("baseline-description");
+      if (initialInfo.weight !== null) {
+        baselineEl.textContent = initialInfo.isCustom
+          ? t("baselineDescCustom", { w: initialInfo.weight.toFixed(1) })
+          : t("baselineDescAuto", { w: initialInfo.weight.toFixed(1) });
+      } else {
+        baselineEl.textContent = t("baselineDescEmpty");
+      }
+
+      const listEl = document.getElementById("goal-list");
+      const emptyEl = document.getElementById("goal-empty");
+
+      if (!state.goals.length) {
+        listEl.innerHTML = "";
+        emptyEl.style.display = "flex";
+        return;
+      }
+
+      emptyEl.style.display = "none";
+      listEl.innerHTML = state.goals.map((g, idx) => {
+        const isActive = activeGoal && g.id === activeGoal.id;
+        const label = g.title || t("defaultGoalTitle", { n: idx + 1 });
+        const dayDiff = calcDayDiffFromToday(g.targetDate);
+        let ddayLabel = "";
+        if (dayDiff !== null) {
+          ddayLabel = dayDiff > 0 ? t("dDayLeft", { d: dayDiff }) : (dayDiff === 0 ? t("dDayToday") : t("dDayOver", { d: Math.abs(dayDiff) }));
+        }
+        const goalProg = (latest && initialInfo.weight !== null)
+          ? calcGoalProgress(initialInfo.weight, latest.weight, g.targetWeight)
+          : null;
+        const pctStr = goalProg ? `${Math.max(0, goalProg.pct).toFixed(0)}%` : "";
+
+        return `
+          <div class="goal-item ${isActive ? "active" : ""}">
+            <button type="button" class="goal-select-area" data-select-goal="${escapeHtml(g.id)}">
+              <span class="goal-radio" aria-hidden="true"></span>
+              <div class="goal-meta">
+                <span class="goal-title">${escapeHtml(label)}</span>
+                <div class="goal-details tabular">
+                  <span>${g.targetWeight.toFixed(1)} kg</span>
+                  <span aria-hidden="true">·</span>
+                  <span>${escapeHtml(g.targetDate)}</span>
+                  ${ddayLabel ? `<span aria-hidden="true">·</span><span>${escapeHtml(ddayLabel)}</span>` : ""}
+                  ${pctStr ? `<span aria-hidden="true">·</span><span style="color:var(--accent-primary);font-weight:600">${escapeHtml(pctStr)}</span>` : ""}
+                </div>
+              </div>
+            </button>
+            <div class="goal-actions">
+              <button type="button" class="btn-subtle-ghost" data-edit-goal="${escapeHtml(g.id)}">${escapeHtml(t("edit"))}</button>
+              <button type="button" class="btn-danger-ghost" data-delete-goal="${escapeHtml(g.id)}">${escapeHtml(t("delete"))}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderBadges() {
+      const evaluated = evaluateBadges();
+      const unlockedCount = evaluated.filter((b) => b.unlocked).length;
+      document.getElementById("badges-count-summary").textContent = `${unlockedCount} / ${evaluated.length}`;
+
+      const grid = document.getElementById("badges-grid");
+      grid.innerHTML = evaluated.map((b) => {
+        const name = t(`badges.${b.id}.name`);
+        const desc = t(`badges.${b.id}.desc`);
+        return `
+          <article class="badge-card ${b.unlocked ? "unlocked" : "locked"} tier-${b.tier}">
+            <span class="badge-roman-idx">${b.roman}</span>
+            <div class="badge-emblem" aria-hidden="true">${b.svg}</div>
+            <div class="badge-name">${escapeHtml(name)}</div>
+            <p class="badge-desc">${escapeHtml(desc)}</p>
+            <div class="badge-state-text tabular">${escapeHtml(b.progressText)}</div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    /* =====================================================================
+       7. Interactive Chart.js with Chiseled Reference Lines
+    ===================================================================== */
+    const classicalRefLinesPlugin = {
+      id: "classicalRefLines",
+      afterDatasetsDraw(chart, _args, pluginOptions) {
+        if (!pluginOptions) return;
+        const { ctx, chartArea, scales } = chart;
+        const yScale = scales.y;
+        if (!yScale || !chartArea) return;
+
+        const drawLine = (val, color, label, alignRight) => {
+          if (typeof val !== "number" || Number.isNaN(val)) return;
+          const y = yScale.getPixelForValue(val);
+          if (y < chartArea.top - 4 || y > chartArea.bottom + 4) return;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = color;
+          ctx.moveTo(chartArea.left, y);
+          ctx.lineTo(chartArea.right, y);
+          ctx.stroke();
+
+          if (label) {
+            ctx.setLineDash([]);
+            ctx.font = '500 11px "Pretendard Variable", "Noto Sans KR", sans-serif';
+            ctx.fillStyle = color;
+            ctx.textAlign = alignRight ? "right" : "left";
+            ctx.textBaseline = "bottom";
+            const xPos = alignRight ? chartArea.right - 4 : chartArea.left + 4;
+            const yText = y - 4 < chartArea.top + 12 ? y + 14 : y - 4;
+            ctx.fillText(label, xPos, yText);
+          }
+          ctx.restore();
+        };
+
+        drawLine(pluginOptions.initialWeight, pluginOptions.initialColor, pluginOptions.initialLabel, true);
+        drawLine(pluginOptions.targetWeight, pluginOptions.targetColor, pluginOptions.targetLabel, false);
+      }
+    };
+
+    function getFilteredChartRecords() {
+      const sorted = getChronologicalRecords();
+      if (state.period === "all") return sorted;
+      const days = state.period === "7d" ? 7 : (state.period === "30d" ? 30 : 90);
+      const cutoff = Date.now() - days * 86400000;
+      return sorted.filter((r) => r.timestamp >= cutoff);
+    }
+
+    function renderChart() {
+      const records = getFilteredChartRecords();
+      const initialInfo = getInitialWeightInfo();
+      const activeGoal = getActiveGoal();
+
+      document.getElementById("chart-range-subtitle").textContent = t("chartRangeSub", { count: records.length });
+
+      const initLegendWrap = document.getElementById("legend-initial-wrap");
+      const targetLegendWrap = document.getElementById("legend-target-wrap");
+      if (initialInfo.weight !== null) {
+        initLegendWrap.style.display = "inline-flex";
+        document.getElementById("legend-initial-text").textContent = t("legendInitial", { w: initialInfo.weight.toFixed(1) });
+      } else {
+        initLegendWrap.style.display = "none";
+      }
+      if (activeGoal) {
+        targetLegendWrap.style.display = "inline-flex";
+        document.getElementById("legend-target-text").textContent = t("legendTarget", { w: activeGoal.targetWeight.toFixed(1) });
+      } else {
+        targetLegendWrap.style.display = "none";
+      }
+
+      const emptyEl = document.getElementById("chart-empty");
+      const emptyTextEl = document.getElementById("chart-empty-text");
+      const canvas = document.getElementById("weight-chart");
+
+      if (!records.length || typeof window.Chart === "undefined") {
+        if (state.chartInstance) {
+          state.chartInstance.destroy();
+          state.chartInstance = null;
+        }
+        emptyEl.style.display = "flex";
+        emptyTextEl.textContent = state.records.length ? t("chartEmptyPeriod") : t("chartEmptyNoData");
+        return;
+      }
+
+      emptyEl.style.display = "none";
+
+      const css = getComputedStyle(document.documentElement);
+      const primary = css.getPropertyValue("--accent-primary").trim();
+      const bronze = css.getPropertyValue("--accent-bronze").trim();
+      const textSec = css.getPropertyValue("--text-secondary").trim();
+      const textPri = css.getPropertyValue("--text-primary").trim();
+      const borderLine = css.getPropertyValue("--border-hairline").trim();
+      const cardBg = css.getPropertyValue("--bg-card").trim();
+
+      const weights = records.map((r) => r.weight);
+      const yPool = [...weights];
+      if (initialInfo.weight !== null) yPool.push(initialInfo.weight);
+      if (activeGoal) yPool.push(activeGoal.targetWeight);
+      const minW = Math.min(...yPool);
+      const maxW = Math.max(...yPool);
+      const pad = Math.max(1.0, (maxW - minW) * 0.16);
+
+      const ctx = canvas.getContext("2d");
+      const gradient = ctx.createLinearGradient(0, 0, 0, 320);
+      gradient.addColorStop(0, state.theme === "dark" ? "rgba(130, 164, 194, 0.22)" : "rgba(44, 62, 80, 0.13)");
+      gradient.addColorStop(1, "rgba(44, 62, 80, 0.00)");
+
+      if (state.chartInstance) {
+        state.chartInstance.destroy();
+      }
+
+      state.chartInstance = new window.Chart(ctx, {
+        type: "line",
+        data: {
+          labels: records.map((r) => formatShortDate(r.timestamp)),
+          datasets: [
+            {
+              label: t("legendWeight"),
+              data: weights,
+              borderColor: primary,
+              backgroundColor: gradient,
+              borderWidth: 2.2,
+              fill: true,
+              tension: 0.28,
+              pointRadius: records.length > 40 ? 2 : 4,
+              pointHoverRadius: 6,
+              pointBackgroundColor: cardBg,
+              pointBorderColor: primary,
+              pointBorderWidth: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: cardBg,
+              titleColor: textPri,
+              bodyColor: textSec,
+              borderColor: borderLine,
+              borderWidth: 1,
+              padding: 12,
+              cornerRadius: 4,
+              displayColors: false,
+              callbacks: {
+                title(items) {
+                  const rec = records[items[0].dataIndex];
+                  return rec ? formatDateTimeDisplay(rec.timestamp) : "";
+                },
+                label(item) {
+                  const rec = records[item.dataIndex];
+                  const lines = [`${rec.weight.toFixed(1)} kg`];
+                  if (rec.memo) lines.push(rec.memo);
+                  return lines;
+                }
+              }
+            },
+            classicalRefLines: {
+              initialWeight: initialInfo.weight,
+              initialColor: bronze,
+              initialLabel: initialInfo.weight !== null ? `${t("initialWeight")} ${initialInfo.weight.toFixed(1)}` : "",
+              targetWeight: activeGoal ? activeGoal.targetWeight : null,
+              targetColor: primary,
+              targetLabel: activeGoal ? `${t("targetWeight")} ${activeGoal.targetWeight.toFixed(1)}` : ""
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              border: { color: borderLine },
+              ticks: {
+                color: textSec,
+                maxRotation: 0,
+                autoSkipPadding: 14,
+                font: { size: 11 }
+              }
+            },
+            y: {
+              suggestedMin: Math.floor((minW - pad) * 2) / 2,
+              suggestedMax: Math.ceil((maxW + pad) * 2) / 2,
+              border: { display: false },
+              grid: { color: borderLine },
+              ticks: {
+                color: textSec,
+                font: { size: 11 },
+                callback: (v) => `${Number(v).toFixed(1)}`
+              }
+            }
+          }
+        },
+        plugins: [classicalRefLinesPlugin]
+      });
+    }
+
+    /* =====================================================================
+       8. History Ledger Rendering (Desktop Table + Mobile Stacked Rows)
+    ===================================================================== */
+    function renderHistory() {
+      const sortedAsc = getChronologicalRecords();
+      const deltaMap = new Map();
+      for (let i = 0; i < sortedAsc.length; i++) {
+        deltaMap.set(sortedAsc[i].id, i > 0 ? sortedAsc[i].weight - sortedAsc[i - 1].weight : null);
+      }
+
+      const sortedDesc = [...sortedAsc].reverse();
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = q
+        ? sortedDesc.filter((r) =>
+            formatDateTimeDisplay(r.timestamp).toLowerCase().includes(q) ||
+            (r.memo || "").toLowerCase().includes(q) ||
+            r.weight.toFixed(1).includes(q)
+          )
+        : sortedDesc;
+
+      document.getElementById("history-count-sub").textContent = t("historyCountSub", { n: state.records.length });
+
+      const tbody = document.getElementById("history-tbody");
+      const mobileList = document.getElementById("history-mobile-list");
+      const emptyEl = document.getElementById("history-empty");
+      const emptyTextEl = document.getElementById("history-empty-text");
+      const emptyActionsEl = document.getElementById("history-empty-actions");
+      const tableWrap = document.getElementById("history-table-wrap");
+
+      if (!filtered.length) {
+        tbody.innerHTML = "";
+        mobileList.innerHTML = "";
+        tableWrap.style.display = "none";
+        mobileList.style.display = "none";
+        emptyEl.style.display = "flex";
+        emptyTextEl.textContent = state.records.length ? t("historyEmptySearch") : t("historyEmptyFirst");
+        emptyActionsEl.style.display = state.records.length ? "none" : "flex";
+        return;
+      }
+
+      emptyEl.style.display = "none";
+      tableWrap.style.display = "";
+      mobileList.style.display = "";
+
+      const activeGoal = getActiveGoal();
+      const initialInfo = getInitialWeightInfo();
+      const isGainGoal = activeGoal && initialInfo.weight !== null && activeGoal.targetWeight > initialInfo.weight;
+
+      const buildDeltaHtml = (delta) => {
+        if (delta === null) return `<span class="delta-neutral">—</span>`;
+        if (Math.abs(delta) < 0.05) return `<span class="delta-neutral">0.0 kg</span>`;
+        const favorable = isGainGoal ? delta > 0 : delta < 0;
+        return `<span class="${favorable ? "delta-good" : "delta-up"}">${escapeHtml(formatSignedKg(delta))}</span>`;
+      };
+
+      tbody.innerHTML = filtered.map((r) => {
+        const delta = deltaMap.get(r.id);
+        const bmi = calcBmi(r.weight, state.profile.heightCm);
+        const bmiText = bmi !== null ? bmi.toFixed(1) : "—";
+        return `
+          <tr>
+            <td class="tabular">${escapeHtml(formatDateTimeDisplay(r.timestamp))}</td>
+            <td class="num-col tabular" style="font-weight:600">${r.weight.toFixed(1)} kg</td>
+            <td class="num-col tabular">${buildDeltaHtml(delta)}</td>
+            <td class="num-col tabular" style="color:var(--text-secondary)">${bmiText}</td>
+            <td class="memo-cell" title="${escapeHtml(r.memo || "")}">${escapeHtml(r.memo || "—")}</td>
+            <td class="num-col">
+              <div class="row-actions">
+                <button type="button" class="btn-subtle-ghost" data-edit-entry="${escapeHtml(r.id)}">${escapeHtml(t("edit"))}</button>
+                <button type="button" class="btn-danger-ghost" data-delete-entry="${escapeHtml(r.id)}">${escapeHtml(t("delete"))}</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      mobileList.innerHTML = filtered.map((r) => {
+        const delta = deltaMap.get(r.id);
+        const bmi = calcBmi(r.weight, state.profile.heightCm);
+        return `
+          <div class="mobile-entry">
+            <div class="mobile-entry-top">
+              <span class="mobile-entry-weight tabular">${r.weight.toFixed(1)} kg</span>
+              <span class="tabular" style="font-size:0.86rem">${buildDeltaHtml(delta)}</span>
+            </div>
+            <div class="mobile-entry-meta tabular">
+              <span>${escapeHtml(formatDateTimeDisplay(r.timestamp))}</span>
+              ${bmi !== null ? `<span aria-hidden="true">·</span><span>BMI ${bmi.toFixed(1)}</span>` : ""}
+            </div>
+            <div class="mobile-entry-bottom">
+              <span style="font-size:0.84rem;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(r.memo || "")}</span>
+              <div class="row-actions">
+                <button type="button" class="btn-subtle-ghost" data-edit-entry="${escapeHtml(r.id)}">${escapeHtml(t("edit"))}</button>
+                <button type="button" class="btn-danger-ghost" data-delete-entry="${escapeHtml(r.id)}">${escapeHtml(t("delete"))}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      applyStaticI18n();
+      renderAuthArea();
+      renderFooterMode();
+      renderKpis();
+      renderGoalSection();
+      renderBadges();
+      renderChart();
+      renderHistory();
+      updateClock();
+    }
+
+    function updateClock() {
+      document.getElementById("live-clock").textContent = formatLiveClock(new Date());
+    }
+
+    /* =====================================================================
+       9. Modals & Toasts
+    ===================================================================== */
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("open");
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("open");
+    }
+
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById("modal-confirm-title").textContent = title;
+      document.getElementById("modal-confirm-msg").textContent = message;
+      state.confirmAction = onConfirm;
+      openModal("modal-confirm");
+    }
+
+    function openFirebaseModal() {
+      const existing = getEffectiveFirebaseConfig();
+      const area = document.getElementById("firebase-config-textarea");
+      area.value = existing ? JSON.stringify(existing, null, 2) : "";
+      openModal("modal-firebase");
+    }
+
+    function showToast(message, variant = "normal") {
+      const region = document.getElementById("toast-region");
+      const toast = document.createElement("div");
+      toast.className = `toast ${variant === "badge" ? "badge-toast" : ""}`;
+      toast.textContent = message;
+      region.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(6px)";
+        toast.style.transition = "opacity 180ms ease, transform 180ms ease";
+        setTimeout(() => toast.remove(), 200);
+      }, 3200);
+    }
+
+    /* =====================================================================
+       10. CRUD Operations
+    ===================================================================== */
+    async function addWeightEntry(weight, timestamp, memo) {
+      const record = {
+        id: genId("w"),
+        weight: Math.round(weight * 10) / 10,
+        timestamp,
+        memo: (memo || "").trim().slice(0, 80)
+      };
+      state.records.push(record);
+      saveLocalData();
+      await cloudSaveWeight(record);
+      checkNewBadgeToasts(false);
+      renderAll();
+      showToast(t("toastSaved"));
+    }
+
+    async function updateWeightEntry(id, weight, timestamp, memo) {
+      const idx = state.records.findIndex((r) => r.id === id);
+      if (idx === -1) return;
+      state.records[idx] = {
+        ...state.records[idx],
+        weight: Math.round(weight * 10) / 10,
+        timestamp,
+        memo: (memo || "").trim().slice(0, 80)
+      };
+      saveLocalData();
+      await cloudSaveWeight(state.records[idx]);
+      checkNewBadgeToasts(false);
+      renderAll();
+      showToast(t("toastUpdated"));
+    }
+
+    async function deleteWeightEntry(id) {
+      state.records = state.records.filter((r) => r.id !== id);
+      saveLocalData();
+      await cloudDeleteWeight(id);
+      checkNewBadgeToasts(true);
+      renderAll();
+      showToast(t("toastDeleted"));
+    }
+
+    async function saveGoal(id, title, targetWeight, targetDate) {
+      const cleanWeight = Math.round(targetWeight * 10) / 10;
+      let goalObj;
+      if (id) {
+        const idx = state.goals.findIndex((g) => g.id === id);
+        if (idx !== -1) {
+          goalObj = { ...state.goals[idx], title, targetWeight: cleanWeight, targetDate };
+          state.goals[idx] = goalObj;
+        }
+      } else {
+        goalObj = {
+          id: genId("g"),
+          title: title || t("defaultGoalTitle", { n: state.goals.length + 1 }),
+          targetWeight: cleanWeight,
+          targetDate,
+          createdAt: Date.now()
+        };
+        state.goals.push(goalObj);
+        state.profile.activeGoalId = goalObj.id;
+      }
+      saveLocalData();
+      if (goalObj) await cloudSaveGoal(goalObj);
+      await cloudSaveProfile();
+      checkNewBadgeToasts(false);
+      renderAll();
+      showToast(t("toastGoalSaved"));
+    }
+
+    async function deleteGoal(id) {
+      state.goals = state.goals.filter((g) => g.id !== id);
+      if (state.profile.activeGoalId === id) {
+        state.profile.activeGoalId = state.goals[0] ? state.goals[0].id : null;
+      }
+      saveLocalData();
+      await cloudDeleteGoal(id);
+      await cloudSaveProfile();
+      checkNewBadgeToasts(true);
+      renderAll();
+      showToast(t("toastGoalDeleted"));
+    }
+
+    async function selectActiveGoal(id) {
+      state.profile.activeGoalId = id;
+      saveLocalData();
+      await cloudSaveProfile();
+      checkNewBadgeToasts(false);
+      renderAll();
+    }
+
+    /* =====================================================================
+       11. Backup Export / Import (JSON, CSV, Standalone HTML) & Sample Data
+    ===================================================================== */
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportJsonBackup() {
+      const payload = {
+        app: "david-weight-ledger",
+        exportedAt: new Date().toISOString(),
+        profile: state.profile,
+        goals: state.goals,
+        records: getChronologicalRecords()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      downloadBlob(blob, `david-backup-${toLocalDateStr(new Date())}.json`);
+      showToast(t("toastExportDone"));
+    }
+
+    function exportCsvBackup() {
+      const rows = [["DateTime", "Weight(kg)", "BMI", "Memo"]];
+      for (const r of getChronologicalRecords()) {
+        const bmi = calcBmi(r.weight, state.profile.heightCm);
+        const safeMemo = `"${String(r.memo || "").replace(/"/g, '""')}"`;
+        rows.push([
+          formatDateTimeDisplay(r.timestamp),
+          r.weight.toFixed(1),
+          bmi !== null ? bmi.toFixed(1) : "",
+          safeMemo
+        ]);
+      }
+      const csv = "\uFEFF" + rows.map((r) => r.join(",")).join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      downloadBlob(blob, `david-weights-${toLocalDateStr(new Date())}.csv`);
+      showToast(t("toastExportDone"));
+    }
+
+    function exportStandaloneHtml() {
+      const clone = document.documentElement.cloneNode(true);
+      clone.classList.remove("dark");
+      clone.querySelectorAll('script[src*="@vite"], script[src*="@react-refresh"], style[data-vite-dev-id]').forEach((el) => el.remove());
+      clone.querySelectorAll(".modal-backdrop.open").forEach((el) => el.classList.remove("open"));
+      ["toast-region", "history-tbody", "history-mobile-list", "badges-grid", "goal-list", "memo-presets"].forEach((id) => {
+        const node = clone.querySelector("#" + id);
+        if (node) node.innerHTML = "";
+      });
+      const htmlString = "<!DOCTYPE html>\n" + clone.outerHTML;
+      const blob = new Blob([htmlString], { type: "text/html;charset=utf-8" });
+      downloadBlob(blob, "index.html");
+      showToast(t("toastHtmlDone"));
+    }
+
+    function parseCsvLine(line) {
+      const out = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (inQuotes) {
+          if (ch === '"' && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cur += ch;
+          }
+        } else if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ",") {
+          out.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    async function handleImportFile(file) {
+      try {
+        const text = await file.text();
+        let importedCount = 0;
+
+        if (file.name.toLowerCase().endsWith(".json") || text.trim().startsWith("{")) {
+          const parsed = JSON.parse(text);
+          const incomingRecords = Array.isArray(parsed.records) ? parsed.records : (Array.isArray(parsed) ? parsed : []);
+          const existingIds = new Set(state.records.map((r) => r.id));
+
+          for (const item of incomingRecords) {
+            const w = Number(item.weight);
+            const ts = Number(item.timestamp);
+            if (!Number.isFinite(w) || w < 20 || w > 350 || !Number.isFinite(ts)) continue;
+            const id = item.id && !existingIds.has(item.id) ? String(item.id) : genId("w");
+            const rec = { id, weight: Math.round(w * 10) / 10, timestamp: ts, memo: String(item.memo || "").slice(0, 80) };
+            state.records.push(rec);
+            existingIds.add(id);
+            importedCount++;
+          }
+
+          if (Array.isArray(parsed.goals)) {
+            const goalIds = new Set(state.goals.map((g) => g.id));
+            for (const g of parsed.goals) {
+              const tw = Number(g.targetWeight);
+              if (!Number.isFinite(tw) || !g.targetDate) continue;
+              const gid = g.id && !goalIds.has(g.id) ? String(g.id) : genId("g");
+              state.goals.push({
+                id: gid,
+                title: String(g.title || "").slice(0, 40),
+                targetWeight: Math.round(tw * 10) / 10,
+                targetDate: String(g.targetDate).slice(0, 10),
+                createdAt: Number(g.createdAt) || Date.now()
+              });
+              goalIds.add(gid);
+            }
+          }
+
+          if (parsed.profile && typeof parsed.profile === "object") {
+            if (typeof parsed.profile.heightCm === "number") state.profile.heightCm = parsed.profile.heightCm;
+            if (typeof parsed.profile.customInitialWeight === "number") state.profile.customInitialWeight = parsed.profile.customInitialWeight;
+            if (parsed.profile.bmiStandard === "who" || parsed.profile.bmiStandard === "asia") state.profile.bmiStandard = parsed.profile.bmiStandard;
+            if (parsed.profile.activeGoalId) state.profile.activeGoalId = parsed.profile.activeGoalId;
+          }
+        } else {
+          const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter((l) => l.trim());
+          for (let i = 1; i < lines.length; i++) {
+            const cols = parseCsvLine(lines[i]);
+            if (cols.length < 2) continue;
+            const rawDate = cols[0].replace(/\./g, "-");
+            const ts = Date.parse(rawDate);
+            const w = Number(cols[1]);
+            if (Number.isNaN(ts) || !Number.isFinite(w) || w < 20 || w > 350) continue;
+            const memo = (cols[3] || cols[2] || "").slice(0, 80);
+            state.records.push({
+              id: genId("w"),
+              weight: Math.round(w * 10) / 10,
+              timestamp: ts,
+              memo: Number.isFinite(Number(memo)) && !cols[3] ? "" : memo
+            });
+            importedCount++;
+          }
+        }
+
+        if (importedCount === 0) {
+          showToast(t("toastImportErr"));
+          return;
+        }
+
+        saveLocalData();
+        if (state.fb.user) await pushAllLocalToFirestore(state.fb.user.uid);
+        checkNewBadgeToasts(false);
+        renderAll();
+        showToast(t("toastImportDone", { n: importedCount }));
+      } catch (err) {
+        console.warn("Import error:", err);
+        showToast(t("toastImportErr"));
+      }
+    }
+
+    async function loadSampleDataset() {
+      const now = Date.now();
+      const day = 86400000;
+      const presets = t("memoPresets");
+      const sampleWeights = [71.4, 71.1, 70.9, 71.0, 70.6, 70.3, 70.1, 69.9, 70.0, 69.6, 69.4, 69.1, 68.9, 68.6];
+      state.records = sampleWeights.map((w, i) => {
+        const d = new Date(now - (sampleWeights.length - 1 - i) * day);
+        d.setHours(7, 30 + (i % 4) * 5, 0, 0);
+        return {
+          id: genId("w"),
+          weight: w,
+          timestamp: d.getTime(),
+          memo: i % 3 === 0 ? presets[0] : (i % 3 === 1 ? presets[1] : "")
+        };
+      });
+
+      const targetDate1 = new Date(now + 21 * day);
+      const targetDate2 = new Date(now + 60 * day);
+      const g1 = { id: genId("g"), title: t("defaultGoalTitle", { n: 1 }), targetWeight: 67.0, targetDate: toLocalDateStr(targetDate1), createdAt: now };
+      const g2 = { id: genId("g"), title: t("defaultGoalTitle", { n: 2 }), targetWeight: 65.0, targetDate: toLocalDateStr(targetDate2), createdAt: now + 1 };
+
+      state.goals = [g1, g2];
+      state.profile = {
+        heightCm: 173,
+        customInitialWeight: null,
+        bmiStandard: "asia",
+        activeGoalId: g1.id
+      };
+
+      saveLocalData();
+      if (state.fb.user) await pushAllLocalToFirestore(state.fb.user.uid);
+      checkNewBadgeToasts(true);
+      renderAll();
+      showToast(t("toastSampleLoaded"));
+    }
+
+    /* =====================================================================
+       12. Event Listeners & Bootstrapping
+    ===================================================================== */
+    function bindEvents() {
+      document.getElementById("lang-select").addEventListener("change", (e) => {
+        state.lang = e.target.value;
+        localStorage.setItem(STORAGE_KEYS.LANG, state.lang);
+        renderAll();
+      });
+
+      document.getElementById("theme-toggle").addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        localStorage.setItem(STORAGE_KEYS.THEME, state.theme);
+        applyTheme();
+        renderChart();
+      });
+
+      document.getElementById("reset-now-btn").addEventListener("click", () => {
+        document.getElementById("input-datetime").value = toLocalDatetimeInputValue(new Date());
+      });
+
+      document.getElementById("memo-presets").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-preset]");
+        if (!btn) return;
+        const input = document.getElementById("input-memo");
+        const val = btn.getAttribute("data-preset");
+        input.value = input.value.trim() === val ? "" : val;
+        renderMemoPresets();
+      });
+
+      document.getElementById("input-memo").addEventListener("input", renderMemoPresets);
+
+      document.getElementById("weight-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const weightInput = document.getElementById("input-weight");
+        const dtInput = document.getElementById("input-datetime");
+        const memoInput = document.getElementById("input-memo");
+
+        const weight = parseFloat(weightInput.value);
+        if (!Number.isFinite(weight) || weight < 20 || weight > 350) {
+          showToast(t("invalidWeight"));
+          weightInput.focus();
+          return;
+        }
+
+        const ts = parseLocalDatetimeValue(dtInput.value);
+        await addWeightEntry(weight, ts, memoInput.value);
+        weightInput.value = "";
+        memoInput.value = "";
+        dtInput.value = toLocalDatetimeInputValue(new Date());
+        renderMemoPresets();
+      });
+
+      document.getElementById("chart-period-tabs").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-period]");
+        if (!btn) return;
+        state.period = btn.getAttribute("data-period");
+        document.querySelectorAll("#chart-period-tabs .seg-btn").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+        });
+        renderChart();
+      });
+
+      document.getElementById("edit-height-btn").addEventListener("click", () => {
+        document.getElementById("modal-height-input").value = state.profile.heightCm || "";
+        document.getElementById("modal-bmi-standard").value = state.profile.bmiStandard || "asia";
+        openModal("modal-height");
+      });
+
+      document.getElementById("height-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const h = parseFloat(document.getElementById("modal-height-input").value);
+        if (!Number.isFinite(h) || h < 80 || h > 250) return;
+        state.profile.heightCm = Math.round(h * 10) / 10;
+        state.profile.bmiStandard = document.getElementById("modal-bmi-standard").value;
+        saveLocalData();
+        await cloudSaveProfile();
+        closeModal("modal-height");
+        checkNewBadgeToasts(false);
+        renderAll();
+        showToast(t("toastHeightSaved"));
+      });
+
+      document.getElementById("edit-initial-btn").addEventListener("click", () => {
+        document.getElementById("modal-initial-input").value = state.profile.customInitialWeight || "";
+        openModal("modal-initial");
+      });
+
+      document.getElementById("reset-initial-auto-btn").addEventListener("click", async () => {
+        state.profile.customInitialWeight = null;
+        saveLocalData();
+        await cloudSaveProfile();
+        closeModal("modal-initial");
+        checkNewBadgeToasts(false);
+        renderAll();
+        showToast(t("toastInitialSaved"));
+      });
+
+      document.getElementById("initial-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const raw = document.getElementById("modal-initial-input").value.trim();
+        if (!raw) {
+          state.profile.customInitialWeight = null;
+        } else {
+          const val = parseFloat(raw);
+          if (!Number.isFinite(val) || val < 20 || val > 350) {
+            showToast(t("invalidWeight"));
+            return;
+          }
+          state.profile.customInitialWeight = Math.round(val * 10) / 10;
+        }
+        saveLocalData();
+        await cloudSaveProfile();
+        closeModal("modal-initial");
+        checkNewBadgeToasts(false);
+        renderAll();
+        showToast(t("toastInitialSaved"));
+      });
+
+      document.getElementById("open-add-goal-btn").addEventListener("click", () => {
+        document.getElementById("modal-goal-title").textContent = t("goalModalAddTitle");
+        document.getElementById("modal-goal-id").value = "";
+        document.getElementById("modal-goal-name").value = "";
+        document.getElementById("modal-goal-weight").value = "";
+        const nextMonth = new Date(Date.now() + 30 * 86400000);
+        document.getElementById("modal-goal-date").value = toLocalDateStr(nextMonth);
+        openModal("modal-goal");
+      });
+
+      document.getElementById("goal-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = document.getElementById("modal-goal-id").value;
+        const name = document.getElementById("modal-goal-name").value.trim();
+        const w = parseFloat(document.getElementById("modal-goal-weight").value);
+        const dt = document.getElementById("modal-goal-date").value;
+        if (!Number.isFinite(w) || w < 20 || w > 350 || !dt) {
+          showToast(t("invalidWeight"));
+          return;
+        }
+        await saveGoal(id, name, w, dt);
+        closeModal("modal-goal");
+      });
+
+      document.getElementById("goal-list").addEventListener("click", (e) => {
+        const selectBtn = e.target.closest("[data-select-goal]");
+        if (selectBtn) {
+          selectActiveGoal(selectBtn.getAttribute("data-select-goal"));
+          return;
+        }
+        const editBtn = e.target.closest("[data-edit-goal]");
+        if (editBtn) {
+          const g = state.goals.find((x) => x.id === editBtn.getAttribute("data-edit-goal"));
+          if (!g) return;
+          document.getElementById("modal-goal-title").textContent = t("goalModalEditTitle");
+          document.getElementById("modal-goal-id").value = g.id;
+          document.getElementById("modal-goal-name").value = g.title || "";
+          document.getElementById("modal-goal-weight").value = g.targetWeight;
+          document.getElementById("modal-goal-date").value = g.targetDate;
+          openModal("modal-goal");
+          return;
+        }
+        const delBtn = e.target.closest("[data-delete-goal]");
+        if (delBtn) {
+          const g = state.goals.find((x) => x.id === delBtn.getAttribute("data-delete-goal"));
+          if (!g) return;
+          openConfirm(
+            t("confirmDeleteGoalTitle"),
+            t("confirmDeleteGoalMsg", { name: g.title || `${g.targetWeight.toFixed(1)} kg` }),
+            () => deleteGoal(g.id)
+          );
+        }
+      });
+
+      document.getElementById("history-search").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        renderHistory();
+      });
+
+      const handleHistoryActionClick = (e) => {
+        const editBtn = e.target.closest("[data-edit-entry]");
+        if (editBtn) {
+          const rec = state.records.find((r) => r.id === editBtn.getAttribute("data-edit-entry"));
+          if (!rec) return;
+          document.getElementById("edit-entry-id").value = rec.id;
+          document.getElementById("edit-entry-weight").value = rec.weight;
+          document.getElementById("edit-entry-datetime").value = toLocalDatetimeInputValue(new Date(rec.timestamp));
+          document.getElementById("edit-entry-memo").value = rec.memo || "";
+          openModal("modal-edit-entry");
+          return;
+        }
+        const delBtn = e.target.closest("[data-delete-entry]");
+        if (delBtn) {
+          const rec = state.records.find((r) => r.id === delBtn.getAttribute("data-delete-entry"));
+          if (!rec) return;
+          openConfirm(
+            t("confirmDeleteEntryTitle"),
+            t("confirmDeleteEntryMsg", { date: formatDateTimeDisplay(rec.timestamp), weight: rec.weight.toFixed(1) }),
+            () => deleteWeightEntry(rec.id)
+          );
+        }
+      };
+
+      document.getElementById("history-tbody").addEventListener("click", handleHistoryActionClick);
+      document.getElementById("history-mobile-list").addEventListener("click", handleHistoryActionClick);
+
+      document.getElementById("edit-entry-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = document.getElementById("edit-entry-id").value;
+        const w = parseFloat(document.getElementById("edit-entry-weight").value);
+        const dt = parseLocalDatetimeValue(document.getElementById("edit-entry-datetime").value);
+        const memo = document.getElementById("edit-entry-memo").value;
+        if (!Number.isFinite(w) || w < 20 || w > 350) {
+          showToast(t("invalidWeight"));
+          return;
+        }
+        await updateWeightEntry(id, w, dt, memo);
+        closeModal("modal-edit-entry");
+      });
+
+      document.getElementById("focus-weight-btn").addEventListener("click", () => {
+        const input = document.getElementById("input-weight");
+        input.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => input.focus(), 250);
+      });
+      document.getElementById("load-sample-btn").addEventListener("click", loadSampleDataset);
+
+      document.getElementById("export-json-btn").addEventListener("click", exportJsonBackup);
+      document.getElementById("export-csv-btn").addEventListener("click", exportCsvBackup);
+      document.getElementById("download-html-btn").addEventListener("click", exportStandaloneHtml);
+
+      const fileInput = document.getElementById("import-file-input");
+      document.getElementById("import-data-btn").addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) await handleImportFile(file);
+        fileInput.value = "";
+      });
+
+      document.getElementById("footer-firebase-guide-btn").addEventListener("click", openFirebaseModal);
+      document.getElementById("footer-clear-data-btn").addEventListener("click", () => {
+        openConfirm(t("confirmClearAllTitle"), t("confirmClearAllMsg"), async () => {
+          state.records = [];
+          state.goals = [];
+          state.profile = { heightCm: null, customInitialWeight: null, bmiStandard: "asia", activeGoalId: null };
+          saveLocalData();
+          checkNewBadgeToasts(true);
+          renderAll();
+          showToast(t("toastCleared"));
+        });
+      });
+
+      document.getElementById("save-firebase-config-btn").addEventListener("click", async () => {
+        const raw = document.getElementById("firebase-config-textarea").value.trim();
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed || !parsed.apiKey || !parsed.projectId) throw new Error("missing fields");
+          localStorage.setItem(STORAGE_KEYS.FB_CONFIG, JSON.stringify(parsed));
+          const ok = await initFirebaseIfConfigured();
+          if (ok) {
+            closeModal("modal-firebase");
+            showToast(t("toastFirebaseConnected"));
+          } else {
+            showToast(t("toastFirebaseInvalid"));
+          }
+        } catch (_) {
+          showToast(t("toastFirebaseInvalid"));
+        }
+      });
+
+      document.getElementById("clear-firebase-config-btn").addEventListener("click", async () => {
+        localStorage.removeItem(STORAGE_KEYS.FB_CONFIG);
+        if (state.fb.user && state.fb.auth) {
+          try { await state.fb.modules.authMod.signOut(state.fb.auth); } catch (_) {}
+        }
+        state.fb.user = null;
+        state.fb.ready = false;
+        state.fb.configured = Boolean(DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId);
+        renderAuthArea();
+        renderFooterMode();
+        closeModal("modal-firebase");
+        showToast(t("toastFirebaseDisconnected"));
+      });
+
+      document.getElementById("modal-confirm-ok").addEventListener("click", async () => {
+        const fn = state.confirmAction;
+        state.confirmAction = null;
+        closeModal("modal-confirm");
+        if (typeof fn === "function") await fn();
+      });
+
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+        btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close-modal")));
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) backdrop.classList.remove("open");
+        });
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          document.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open"));
+        }
+      });
+    }
+
+    async function initApp() {
+      loadLocalData();
+      applyTheme();
+      document.getElementById("input-datetime").value = toLocalDatetimeInputValue(new Date());
+      bindEvents();
+      checkNewBadgeToasts(true);
+      renderAll();
+      setInterval(updateClock, 1000);
+      await initFirebaseIfConfigured();
+    }
+
+    initApp();
+  })();
+  </script>
+</body>
+</html>

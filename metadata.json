@@ -1,0 +1,8 @@
+{
+  "name": "달항아리 — 체중 및 목표 기록",
+  "description": "한국의 백자 달항아리 미학을 담은 미니멀 체중·목표·BMI·뱃지 기록 웹 애플리케이션 (다국어 및 Firebase 클라우드 동기화 지원)",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
